@@ -172,3 +172,38 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 [dir="ltr"] .footer-contact a{direction:ltr}
 [dir="ltr"] body{font-family:"Cairo",sans-serif}
 @media(max-width:560px){.lang-switch{padding:4px 9px;font-size:10px;margin-inline-start:6px}}
+
+/* ---- How it works strip (added with the viewing CTAs) ---- */
+.how-strip{padding:52px 0;background:linear-gradient(135deg,#111a24,#0d151e);border-top:1px solid rgba(201,170,112,.2)}
+.how-strip__inner{display:flex;flex-direction:column;align-items:center;gap:20px}
+.how-strip__kicker{font:11px "Playfair Display",serif;letter-spacing:2.8px;color:var(--gold);direction:ltr}
+.how-strip__steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;margin:0}
+.how-strip__steps li{display:flex;align-items:center;gap:13px;padding:16px 18px;border:1px solid rgba(240,227,201,.13);background:rgba(255,255,255,.025);min-width:0}
+.how-strip__num{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(201,170,112,.45);border-radius:50%;color:var(--gold);font:12px "Playfair Display",serif;direction:ltr}
+.how-strip__steps strong{color:#f2e8d5;font-size:13px;font-weight:700;line-height:1.7}
+@media(max-width:850px){.how-strip__steps{grid-template-columns:1fr;gap:10px}}
+@media(max-width:560px){.how-strip{padding:38px 0}.how-strip__steps strong{font-size:12px}.how-strip__steps li{padding:13px 14px}}
+
+/* ---- Floating WhatsApp / viewing button ---- */
+.wa-float{position:fixed;z-index:1300;inset-inline-end:20px;bottom:20px;display:inline-flex;align-items:center;gap:9px;height:54px;padding:0 20px 0 17px;border-radius:999px;background:#1f9d62;color:#fff;font-size:13px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.42);transition:transform .25s,background .25s}
+.wa-float:hover{transform:translateY(-3px);background:#168553;color:#fff}
+.wa-float:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wa-float i{font-size:23px;line-height:1}
+@media(max-width:560px){.wa-float{height:52px;width:52px;padding:0;justify-content:center;bottom:16px;inset-inline-end:16px}.wa-float span{display:none}}
+
+/* ---- Primary "request a viewing" button on product pages ---- */
+.product-viewing{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:13px 26px;background:var(--gold);color:#171b20;font-size:14px;font-weight:800;transition:transform .25s,background .25s}
+.product-viewing:hover{transform:translateY(-3px);background:#e0c28c;color:#171b20}
+.product-viewing:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.product-viewing i{font-size:18px}
+@media(max-width:560px){.product-viewing{width:100%}}
+
+/* ---- 404 ---- */
+.error-page{min-height:60vh;display:flex;align-items:center;padding:90px 0 110px;background:radial-gradient(ellipse at 50% 20%,rgba(201,170,112,.1),transparent 55%),var(--night)}
+.error-page__inner{text-align:center;max-width:660px;margin-inline:auto}
+.error-page__code{font:clamp(70px,14vw,130px) "Playfair Display",serif;color:var(--gold);letter-spacing:6px;direction:ltr;line-height:1}
+.error-page h1{font-size:clamp(25px,4vw,38px);color:#fff6e5;margin:12px 0 14px;line-height:1.5}
+.error-page p{color:#aeb7c0;font-size:13px;line-height:2}
+.error-page__en{direction:ltr;text-align:center;color:#8f9aa6;font-size:12px;margin-top:10px}
+.error-page__actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+@media(max-width:560px){.error-page{padding:60px 0 80px}.error-page__actions{gap:9px}}
