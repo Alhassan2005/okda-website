@@ -225,9 +225,15 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 .piece-card__specs div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:7px;border-bottom:1px dashed rgba(240,227,201,.13)}
 .piece-card__specs dt{color:#8e98a4;font-size:12px}
 .piece-card__specs dd{margin:0;color:#efe5d3;font-size:13.5px;font-weight:600;white-space:nowrap}
-.piece-card__price{margin:0;color:var(--gold);font-size:13px;font-weight:700}
+.piece-card__price{display:flex;flex-direction:column;gap:3px;margin:0}
+.piece-card__was{color:#98a2ae;font-size:12.5px;text-decoration:line-through;text-decoration-color:rgba(152,162,174,.55)}
+.piece-card__was b{font-weight:600}
+.piece-card__now{color:var(--gold);font-size:17px;font-weight:800;line-height:1.5}
+.piece-card__now small{font-size:11.5px;font-weight:600;color:#c9b48c;display:block;letter-spacing:.2px}
+.piece-card__save{color:#8fbf9a;font-size:11.5px;font-weight:600}
 .piece-card__cta{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 16px;background:linear-gradient(135deg,#d3b57c,#ab8a4c);color:#121823;font-weight:700;font-size:13.5px;border-radius:2px;transition:filter .3s ease}
 .piece-card__cta:hover{filter:brightness(1.09)}
 .piece-card__cta i{font-size:16px}
+.pieces__foot{margin:26px auto 0;max-width:760px;text-align:center;color:#8b95a1;font-size:12px;line-height:1.9}
 @media(max-width:960px){.pieces__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.pieces{padding:56px 0 64px}.pieces__grid{grid-template-columns:1fr;gap:18px}}
