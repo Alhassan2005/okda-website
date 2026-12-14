@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-natural-silk.html">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body class="product-page">
@@ -37,7 +38,7 @@
         <span class="brand__logo"><img src="../images/Logo.jpeg" alt="شعار عُقدة OKDA"></span>
         <span class="brand__copy"><strong>عُقدة <em>|</em> OKDA</strong><small>HANDWOVEN RUGS SINCE 1981</small></span>
       </a>
-      <div class="product-page-header-actions">
+      <div class="product-page-header-actions"><a class="lang-switch" href="../en-natural-silk.html" data-lang-link="en" aria-label="English version">EN</a>
         <a class="product-back-link" href="../index.html#offers">كل الأنواع <span>↗</span></a>
       </div>
     </div>
@@ -86,9 +87,32 @@
       <p>Rooted in Heritage. Crafted by Hand.</p>
       <a href="../index.html#offers" class="back-top">كل الأنواع ↑</a>
     </div>
-    <div class="container footer-contact"><a href="tel:+201222663171">01222663171</a><span>معاينة منزلية مجانية · توصيل خلال 24 ساعة · اسألنا عن التوصيل لمحافظتك</span></div>
+    <div class="container footer-contact"><a href="tel:+201222663171">01222663171</a><span>معاينة منزلية مجانية · توصيل خلال 24 ساعة · التوصيل لكل محافظات مصر</span></div>
     <div class="container footer-bottom"><span>© 2026 OKDA. All Rights Reserved.</span><span>Handwoven Rugs Since 1981</span></div>
   </footer>
   <script src="../script.js"></script>
+
+  <script>
+  (function () {
+    var map = [["index.html","en.html"],["en.html","index.html"],["products/wool.html","en-wool.html"],["en-wool.html","products/wool.html"],["products/wool-on-silk.html","en-wool-on-silk.html"],["en-wool-on-silk.html","products/wool-on-silk.html"],["products/silk.html","en-silk.html"],["en-silk.html","products/silk.html"],["products/natural-silk.html","en-natural-silk.html"],["en-natural-silk.html","products/natural-silk.html"],["products/khan-mohammadi-afghani.html","en-khan-mohammadi-afghani.html"],["en-khan-mohammadi-afghani.html","products/khan-mohammadi-afghani.html"],["products/bukhara-pakistani.html","en-bukhara-pakistani.html"],["en-bukhara-pakistani.html","products/bukhara-pakistani.html"],["products/modern.html","en-modern.html"],["en-modern.html","products/modern.html"]];
+    var here = location.pathname.replace(/^\/+/, '');
+    if (!here) here = 'index.html';
+    var target = null;
+    for (var i = 0; i < map.length; i++) { if (map[i][0] === here) target = map[i][1]; }
+    try {
+      var want = localStorage.getItem('okda-lang');
+      if (target && want) {
+        var isEn = here.indexOf('en') === 0;
+        if (want === 'en' && !isEn) location.replace(target);
+        if (want === 'ar' && isEn) location.replace(target);
+      }
+    } catch (e) {}
+    document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try { localStorage.setItem('okda-lang', a.getAttribute('data-lang-link')); } catch (e) {}
+      });
+    });
+  })();
+  </script>
 </body>
 </html>
