@@ -83,52 +83,116 @@ if (aboutSlider) {
 document.getElementById('year')?.replaceChildren(String(new Date().getFullYear()));
 
 
-// Product detail image viewer: opens the original image without cropping.
-const productImageTrigger = document.querySelector('.product-image-trigger');
-if (productImageTrigger) {
-  const sourceImage = productImageTrigger.querySelector('img');
+// Image lightbox: opens any collection piece photo (or the product hero) full size,
+// with close, previous/next, keyboard and swipe support.
+(function () {
+  const heroTrigger = document.querySelector('.product-image-trigger');
+  const pieceImages = Array.prototype.slice.call(document.querySelectorAll('.piece-card__media img'));
+  if (!heroTrigger && !pieceImages.length) return;
+
   const viewer = document.createElement('div');
   viewer.className = 'product-image-viewer';
   viewer.hidden = true;
   viewer.setAttribute('role', 'dialog');
   viewer.setAttribute('aria-modal', 'true');
   viewer.setAttribute('aria-label', 'عرض صورة السجادة بالحجم الكامل');
-  viewer.innerHTML = `
-    <button type="button" class="product-image-viewer__close" aria-label="إغلاق الصورة">&times;</button>
-    <img class="product-image-viewer__image" alt="">
-    <p class="product-image-viewer__hint">اضغط خارج الصورة أو على علامة × للإغلاق</p>
-  `;
+  viewer.innerHTML = [
+    '<button type="button" class="product-image-viewer__close" aria-label="إغلاق الصورة">&times;</button>',
+    '<button type="button" class="product-image-viewer__nav product-image-viewer__nav--prev" aria-label="الصورة السابقة" hidden>&#8249;</button>',
+    '<figure class="product-image-viewer__stage"><img class="product-image-viewer__image" alt=""><figcaption class="product-image-viewer__caption"></figcaption></figure>',
+    '<button type="button" class="product-image-viewer__nav product-image-viewer__nav--next" aria-label="الصورة التالية" hidden>&#8250;</button>'
+  ].join('');
   document.body.appendChild(viewer);
 
   const fullImage = viewer.querySelector('.product-image-viewer__image');
+  const caption = viewer.querySelector('.product-image-viewer__caption');
   const closeButton = viewer.querySelector('.product-image-viewer__close');
+  const prevButton = viewer.querySelector('.product-image-viewer__nav--prev');
+  const nextButton = viewer.querySelector('.product-image-viewer__nav--next');
+  let gallery = [];
+  let index = 0;
   let previousFocus = null;
 
-  const openImageViewer = () => {
+  const render = () => {
+    const item = gallery[index];
+    if (!item) return;
+    fullImage.src = item.src;
+    fullImage.alt = item.alt || 'صورة سجادة من عُقدة';
+    const many = gallery.length > 1;
+    caption.textContent = many ? (index + 1) + ' / ' + gallery.length : '';
+    prevButton.hidden = !many;
+    nextButton.hidden = !many;
+  };
+
+  const step = (delta) => {
+    if (gallery.length < 2) return;
+    index = (index + delta + gallery.length) % gallery.length;
+    render();
+  };
+
+  const openViewer = (items, startIndex) => {
+    gallery = items;
+    index = startIndex || 0;
     previousFocus = document.activeElement;
-    fullImage.src = sourceImage.currentSrc || sourceImage.src;
-    fullImage.alt = sourceImage.alt || 'صورة سجادة من عُقدة';
+    render();
     viewer.hidden = false;
     document.body.style.overflow = 'hidden';
     closeButton.focus();
   };
 
-  const closeImageViewer = () => {
+  const closeViewer = () => {
     viewer.hidden = true;
     document.body.style.overflow = '';
     fullImage.removeAttribute('src');
     if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
   };
 
-  productImageTrigger.addEventListener('click', openImageViewer);
-  closeButton.addEventListener('click', closeImageViewer);
+  const pieceItems = () => pieceImages.map((img) => ({ src: img.currentSrc || img.src, alt: img.alt }));
+
+  if (heroTrigger) {
+    const heroImage = heroTrigger.querySelector('img');
+    heroTrigger.addEventListener('click', () => {
+      if (heroImage) openViewer([{ src: heroImage.currentSrc || heroImage.src, alt: heroImage.alt }], 0);
+    });
+  }
+
+  pieceImages.forEach((img, i) => {
+    img.addEventListener('click', (event) => {
+      event.preventDefault();
+      openViewer(pieceItems(), i);
+    });
+  });
+
+  closeButton.addEventListener('click', closeViewer);
+  prevButton.addEventListener('click', (event) => { event.stopPropagation(); step(-1); });
+  nextButton.addEventListener('click', (event) => { event.stopPropagation(); step(1); });
   viewer.addEventListener('click', (event) => {
-    if (event.target === viewer) closeImageViewer();
+    if (event.target === viewer || (event.target.classList && event.target.classList.contains('product-image-viewer__stage'))) closeViewer();
   });
   document.addEventListener('keydown', (event) => {
-    if (!viewer.hidden && event.key === 'Escape') closeImageViewer();
+    if (viewer.hidden) return;
+    if (event.key === 'Escape') closeViewer();
+    else if (event.key === 'ArrowLeft') step(-1);
+    else if (event.key === 'ArrowRight') step(1);
   });
-}
+
+  let touchX = null;
+  let touchY = null;
+  viewer.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1) return;
+    touchX = event.touches[0].clientX;
+    touchY = event.touches[0].clientY;
+  }, { passive: true });
+  viewer.addEventListener('touchend', (event) => {
+    if (touchX === null) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchX;
+    const dy = touch.clientY - touchY;
+    touchX = null;
+    touchY = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  });
+})();
 
 // Language memory: keep the visitor's language choice across pages and on return visits.
 (function () {
