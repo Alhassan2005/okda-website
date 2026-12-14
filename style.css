@@ -254,3 +254,8 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
   .product-back-link{padding:7px 9px;font-size:10px;gap:5px}
   .wa-float{height:48px;width:48px;bottom:14px;inset-inline-end:14px}
 }
+
+/* ===== special-offer badge on natural-silk piece cards ===== */
+.piece-card__media{position:relative}
+.piece-card__badge{position:absolute;top:10px;inset-inline-end:10px;z-index:2;background:var(--gold);color:#151a20;padding:6px 11px;font-size:10.5px;font-weight:800;letter-spacing:1.2px;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media(max-width:640px){.piece-card__badge{top:8px;inset-inline-end:8px;font-size:10px;padding:5px 9px}}
