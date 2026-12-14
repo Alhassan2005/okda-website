@@ -1,11 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://okda-carpets.pages.dev/</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/wool.html</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/wool-on-silk.html</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/silk.html</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/natural-silk.html</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/khan-mohammadi-afghani.html</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/bukhara-pakistani.html</loc></url>
-  <url><loc>https://okda-carpets.pages.dev/products/modern.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://okda-carpets.pages.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/wool</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/wool"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-wool"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-wool</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/wool"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-wool"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/wool-on-silk</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/wool-on-silk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-wool-on-silk"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-wool-on-silk</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/wool-on-silk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-wool-on-silk"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/silk</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/silk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-silk"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-silk</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/silk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-silk"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/natural-silk</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/natural-silk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-natural-silk"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-natural-silk</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/natural-silk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-natural-silk"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/khan-mohammadi-afghani</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/khan-mohammadi-afghani"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-khan-mohammadi-afghani"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-khan-mohammadi-afghani</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/khan-mohammadi-afghani"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-khan-mohammadi-afghani"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/bukhara-pakistani</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/bukhara-pakistani"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-bukhara-pakistani"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-bukhara-pakistani</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/bukhara-pakistani"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-bukhara-pakistani"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/products/modern</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/modern"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-modern"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-modern</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/products/modern"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-modern"/>
+  </url>
 </urlset>
