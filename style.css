@@ -259,3 +259,21 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 .piece-card__media{position:relative}
 .piece-card__badge{position:absolute;top:10px;inset-inline-end:10px;z-index:2;background:var(--gold);color:#151a20;padding:6px 11px;font-size:10.5px;font-weight:800;letter-spacing:1.2px;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 @media(max-width:640px){.piece-card__badge{top:8px;inset-inline-end:8px;font-size:10px;padding:5px 9px}}
+
+/* ===== lightbox gallery (piece photos + product hero) ===== */
+.product-image-viewer__stage{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:96vw}
+.product-image-viewer__stage .product-image-viewer__image{max-height:80vh}
+.product-image-viewer__caption{color:rgba(255,255,255,.8);font:700 12px "Cairo",sans-serif;letter-spacing:.4px;text-align:center}
+.product-image-viewer__nav{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(18,24,35,.88);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2;transition:background .25s ease}
+.product-image-viewer__nav:hover{background:rgba(40,52,68,.95)}
+.product-image-viewer__nav--prev{left:max(14px,env(safe-area-inset-left))}
+.product-image-viewer__nav--next{right:max(14px,env(safe-area-inset-right))}
+.product-image-viewer__nav[hidden]{display:none}
+.piece-card__media img{cursor:zoom-in}
+@media(max-width:560px){
+  .product-image-viewer__stage .product-image-viewer__image{max-height:74vh}
+  .product-image-viewer__nav{width:40px;height:40px;font-size:22px}
+  .product-image-viewer__nav--prev{left:6px}
+  .product-image-viewer__nav--next{right:6px}
+  .product-image-viewer__caption{font-size:11px}
+}
