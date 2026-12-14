@@ -153,3 +153,10 @@
   .product-image-viewer { padding: 12px; }
   .product-image-viewer__image { max-width: 96vw; max-height: 84vh; }
 }
+
+/* contact strip */
+.footer-contact{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.footer-contact a{font:700 15px "Cairo",sans-serif;color:var(--gold);direction:ltr;letter-spacing:.4px;text-decoration:none}
+.footer-contact a:hover{text-decoration:underline}
+.footer-contact span{font-size:11px;color:#98a3ae;line-height:1.7}
+@media(max-width:560px){.footer-contact{gap:8px;flex-direction:column;align-items:flex-start}}
