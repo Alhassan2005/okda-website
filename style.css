@@ -277,3 +277,5 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
   .product-image-viewer__nav--next{right:6px}
   .product-image-viewer__caption{font-size:11px}
 }
+
+.product-image-viewer__caption{direction:ltr;unicode-bidi:isolate}
