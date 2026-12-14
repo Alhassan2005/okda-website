@@ -207,3 +207,27 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 .error-page__en{direction:ltr;text-align:center;color:#8f9aa6;font-size:12px;margin-top:10px}
 .error-page__actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
 @media(max-width:560px){.error-page{padding:60px 0 80px}.error-page__actions{gap:9px}}
+
+/* ===== Available pieces (silk collection) ===== */
+.pieces{padding:72px 0 80px;background:linear-gradient(180deg,#0c131b,#111a24);border-top:1px solid rgba(201,170,112,.18)}
+.pieces__head{max-width:760px;margin:0 auto 38px;text-align:center}
+.pieces__head h2{font-family:"Playfair Display","Cairo",serif;color:#f5eddf;font-size:clamp(26px,3.4vw,40px);line-height:1.3;margin:10px 0 12px}
+.pieces__note{color:#9da7b2;font-size:13px;line-height:1.95;margin:0}
+.pieces__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,26px)}
+.piece-card{display:flex;flex-direction:column;border:1px solid rgba(201,170,112,.22);background:rgba(255,255,255,.03);overflow:hidden;transition:border-color .4s ease,transform .4s ease}
+.piece-card:hover{border-color:rgba(201,170,112,.55);transform:translateY(-3px)}
+.piece-card__media{background:#f6f3ee;overflow:hidden}
+.piece-card__media img{width:100%;height:auto;display:block;transition:transform .8s ease}
+.piece-card:hover .piece-card__media img{transform:scale(1.03)}
+.piece-card__body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.piece-card__label{font:11px "Playfair Display",serif;letter-spacing:2.4px;color:var(--gold);direction:ltr;text-transform:uppercase}
+.piece-card__specs{margin:0;display:flex;flex-direction:column;gap:7px}
+.piece-card__specs div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:7px;border-bottom:1px dashed rgba(240,227,201,.13)}
+.piece-card__specs dt{color:#8e98a4;font-size:12px}
+.piece-card__specs dd{margin:0;color:#efe5d3;font-size:13.5px;font-weight:600;white-space:nowrap}
+.piece-card__price{margin:0;color:var(--gold);font-size:13px;font-weight:700}
+.piece-card__cta{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 16px;background:linear-gradient(135deg,#d3b57c,#ab8a4c);color:#121823;font-weight:700;font-size:13.5px;border-radius:2px;transition:filter .3s ease}
+.piece-card__cta:hover{filter:brightness(1.09)}
+.piece-card__cta i{font-size:16px}
+@media(max-width:960px){.pieces__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.pieces{padding:56px 0 64px}.pieces__grid{grid-template-columns:1fr;gap:18px}}
