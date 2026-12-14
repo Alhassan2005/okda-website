@@ -19,6 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en.html">
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">
   {
@@ -61,6 +62,7 @@
         <a href="#contact">تواصل معنا</a>
       </nav>
       <a class="header-cta" href="#offers">اكتشف المجموعة <span>↗</span></a>
+      <a class="lang-switch" href="en.html" data-lang-link="en" aria-label="English version">EN</a>
       <button class="menu-toggle" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -208,9 +210,9 @@
     <!-- Contact -->
     <section class="contact-section section-pad" id="contact">
       <div class="container contact-panel">
-        <div class="contact-copy reveal"><p class="section-kicker">LET'S CONNECT</p><h2>قطعتك القادمة<br><span>تبدأ من هنا.</span></h2><p>للاستفسار عن الأنواع والأسعار والمقاسات، أو لطلب المشاهدة المنزلية، تواصل مع عُقدة.</p><div class="contact-promise"><i class="fa-regular fa-clock"></i> معاينة منزلية مجانية · توصيل خلال 24 ساعة · اسألنا عن التوصيل لمحافظتك</div></div>
+        <div class="contact-copy reveal"><p class="section-kicker">LET'S CONNECT</p><h2>قطعتك القادمة<br><span>تبدأ من هنا.</span></h2><p>للاستفسار عن الأنواع والأسعار والمقاسات، أو لطلب المشاهدة المنزلية، تواصل مع عُقدة.</p><div class="contact-promise"><i class="fa-regular fa-clock"></i> معاينة منزلية مجانية · توصيل خلال 24 ساعة · التوصيل لكل محافظات مصر</div></div>
         <div class="contact-links reveal reveal-delay">
-          <a href="tel:+201222663171" class="contact-link"><span class="contact-link__icon"><i class="fa-solid fa-phone"></i></span><span><small>اتصال مباشر</small><strong>01222663171</strong></span><i class="fa-solid fa-arrow-up-right-from-circle"></i></a>
+          <a href="tel:+201003103043" class="contact-link"><span class="contact-link__icon"><i class="fa-solid fa-phone"></i></span><span><small>اتصال مباشر</small><strong>01003103043</strong></span><i class="fa-solid fa-arrow-up-right-from-circle"></i></a>
           <a href="https://wa.me/201222663171" target="_blank" rel="noopener" class="contact-link"><span class="contact-link__icon"><i class="fa-brands fa-whatsapp"></i></span><span><small>تواصل مباشر</small><strong>WhatsApp</strong></span><i class="fa-solid fa-arrow-up-left-from-circle"></i></a>
           <a href="https://www.facebook.com/share/1HsdVwJ2Lc/" target="_blank" rel="noopener" class="contact-link"><span class="contact-link__icon"><i class="fa-brands fa-facebook-f"></i></span><span><small>تابع مختاراتنا</small><strong>Facebook</strong></span><i class="fa-solid fa-arrow-up-left-from-circle"></i></a>
           <a href="https://www.instagram.com/okda.carpet" target="_blank" rel="noopener" class="contact-link"><span class="contact-link__icon"><i class="fa-brands fa-instagram"></i></span><span><small>شاهد التفاصيل</small><strong>Instagram</strong></span><i class="fa-solid fa-arrow-up-left-from-circle"></i></a>
@@ -225,10 +227,33 @@
       <p>Rooted in Heritage. Crafted by Hand.</p>
       <a href="#home" class="back-top">العودة للأعلى ↑</a>
     </div>
-    <div class="container footer-contact"><a href="tel:+201222663171">01222663171</a><span>معاينة منزلية مجانية · توصيل خلال 24 ساعة · اسألنا عن التوصيل لمحافظتك</span></div>
+    <div class="container footer-contact"><a href="tel:+201003103043">اتصال مباشر: 01003103043</a><a href="tel:+201222663171">واتساب: 01222663171</a><span>معاينة منزلية مجانية · توصيل خلال 24 ساعة · التوصيل لكل محافظات مصر</span></div>
     <div class="container footer-bottom"><span>© <span id="year">2026</span> OKDA. All Rights Reserved.</span><span>Handwoven Rugs Since 1981</span></div>
   </footer>
 
   <script src="script.js"></script>
+
+  <script>
+  (function () {
+    var map = [["index.html","en.html"],["en.html","index.html"],["products/wool.html","en-wool.html"],["en-wool.html","products/wool.html"],["products/wool-on-silk.html","en-wool-on-silk.html"],["en-wool-on-silk.html","products/wool-on-silk.html"],["products/silk.html","en-silk.html"],["en-silk.html","products/silk.html"],["products/natural-silk.html","en-natural-silk.html"],["en-natural-silk.html","products/natural-silk.html"],["products/khan-mohammadi-afghani.html","en-khan-mohammadi-afghani.html"],["en-khan-mohammadi-afghani.html","products/khan-mohammadi-afghani.html"],["products/bukhara-pakistani.html","en-bukhara-pakistani.html"],["en-bukhara-pakistani.html","products/bukhara-pakistani.html"],["products/modern.html","en-modern.html"],["en-modern.html","products/modern.html"]];
+    var here = location.pathname.replace(/^\/+/, '');
+    if (!here) here = 'index.html';
+    var target = null;
+    for (var i = 0; i < map.length; i++) { if (map[i][0] === here) target = map[i][1]; }
+    try {
+      var want = localStorage.getItem('okda-lang');
+      if (target && want) {
+        var isEn = here.indexOf('en') === 0;
+        if (want === 'en' && !isEn) location.replace(target);
+        if (want === 'ar' && isEn) location.replace(target);
+      }
+    } catch (e) {}
+    document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try { localStorage.setItem('okda-lang', a.getAttribute('data-lang-link')); } catch (e) {}
+      });
+    });
+  })();
+  </script>
 </body>
 </html>
