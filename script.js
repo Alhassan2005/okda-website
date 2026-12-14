@@ -129,3 +129,25 @@ if (productImageTrigger) {
     if (!viewer.hidden && event.key === 'Escape') closeImageViewer();
   });
 }
+
+// Language memory: keep the visitor's language choice across pages and on return visits.
+(function () {
+  var path = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '');
+  var isEn = path === '/en' || path.indexOf('/en-') === 0;
+  var other = null;
+  if (path === '/en') other = '/';
+  else if (isEn) other = '/products/' + path.slice('/en-'.length);
+  else if (path === '' || path === '/index') other = '/en';
+  else if (path.indexOf('/products/') === 0) other = '/en-' + path.slice('/products/'.length);
+
+  // Point every switch link at the real counterpart of this page.
+  document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+    if (other) a.setAttribute('href', other);
+  });
+
+  var want = null;
+  try { want = localStorage.getItem('okda-lang'); } catch (e) {}
+  if (!other || !want) return;
+  if (want === 'en' && !isEn) location.replace(other);
+  if (want === 'ar' && isEn) location.replace(other);
+})();
