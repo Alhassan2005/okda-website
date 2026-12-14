@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alhassan2005.github.io/okda-website/sitemap.xml
+Sitemap: https://okda-carpets.pages.dev/sitemap.xml
