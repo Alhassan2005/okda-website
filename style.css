@@ -237,3 +237,20 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 .pieces__foot{margin:26px auto 0;max-width:760px;text-align:center;color:#8b95a1;font-size:12px;line-height:1.9}
 @media(max-width:960px){.pieces__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.pieces{padding:56px 0 64px}.pieces__grid{grid-template-columns:1fr;gap:18px}}
+
+/* ===== Silk catalog polish: mobile header + floating CTA clearance ===== */
+.product-page-header-actions{flex-wrap:nowrap}
+.product-page-header-actions>*{white-space:nowrap}
+.product-back-link{white-space:nowrap}
+@media(max-width:640px){.pieces{padding-bottom:132px}}
+@media(max-width:420px){
+  .header-inner{gap:10px}
+  .brand{min-width:0}
+  .brand__logo{width:38px;height:38px}
+  .brand__copy strong{font-size:13px}
+  .brand__copy small{display:none}
+  .product-page-header-actions{gap:6px;flex:0 0 auto}
+  .lang-switch{padding:4px 7px;font-size:9.5px;margin-inline-start:0}
+  .product-back-link{padding:7px 9px;font-size:10px;gap:5px}
+  .wa-float{height:48px;width:48px;bottom:14px;inset-inline-end:14px}
+}
