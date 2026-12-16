@@ -69,10 +69,10 @@ async function track(request, env) {
       clip(body.ref, 300),
       deviceOf(ua),
       clip(cf.country, 8),
-      // No city, region or coordinates are collected any more: the columns stay
-      // for the records that already have them, new rows leave them empty.
-      null,
-      null,
+      // Governorate and city come from the network (Cloudflare), never from the
+      // browser: no location prompt and no coordinates are collected.
+      clip(cf.region, 80),
+      clip(cf.city, 80),
       null,
       null,
       clip(cf.timezone, 60),
@@ -164,8 +164,8 @@ async function lead(request, env) {
     clip(body.vid, 64),
     clip(body.page, 200),
     clip(cf.country, 8),
-    null,
-    null,
+    clip(cf.region, 80),
+    clip(cf.city, 80),
     null,
     null,
     hash
