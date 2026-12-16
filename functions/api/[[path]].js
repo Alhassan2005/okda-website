@@ -105,7 +105,10 @@ function normalizePhone(raw) {
   return digits;
 }
 
+let schemaReady = false;
+
 async function lead(request, env) {
+  if (!schemaReady) { await ensureSchema(env); schemaReady = true; }
   const body = await readJson(request);
   if (!body) return json({ ok: false, error: 'bad_request' }, 400);
 
@@ -122,10 +125,29 @@ async function lead(request, env) {
   const name = clip(body.name, 80);
   if (name.length < 2) return json({ ok: false, error: 'name' }, 400);
 
-  const type = canonicalType(clip(body.carpet_type, 40));
-  if (type.length < 2) return json({ ok: false, error: 'type' }, 400);
+  /* A lead can carry more than one piece: a list of {type, size}. A single
+     carpet_type/size pair is still accepted for older clients. */
+  const rawItems = Array.isArray(body.items) ? body.items.slice(0, 10) : [];
+  const items = [];
+  if (rawItems.length) {
+    for (const it of rawItems) {
+      const t = canonicalType(clip(it && it.type, 40));
+      const sz = SIZES.includes(clip(it && it.size, 20)) ? clip(it.size, 20) : '';
+      if (t.length < 2) return json({ ok: false, error: 'items', field: 'type' }, 400);
+      if (!sz) return json({ ok: false, error: 'items', field: 'size' }, 400);
+      items.push({ type: t, size: sz });
+    }
+  } else {
+    const t = canonicalType(clip(body.carpet_type, 40));
+    if (t.length < 2) return json({ ok: false, error: 'type' }, 400);
+    const sz = SIZES.includes(clip(body.size, 20)) ? clip(body.size, 20) : '';
+    items.push({ type: t, size: sz });
+  }
+  if (!items.length) return json({ ok: false, error: 'items', field: 'type' }, 400);
 
-  const size = SIZES.includes(clip(body.size, 20)) ? clip(body.size, 20) : '';
+  const type = items[0].type;
+  const size = items[0].size;
+  const itemsJson = JSON.stringify(items);
   const note = clip(body.note, 300);
   const lat = Number(body.lat);
   const lon = Number(body.lon);
@@ -135,8 +157,8 @@ async function lead(request, env) {
   const now = new Date();
 
   await env.DB.prepare(
-    `INSERT INTO leads (ts, day, name, phone, carpet_type, size, note, vid, page, country, region, city, lat, lon, ip_hash)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO leads (ts, day, name, phone, carpet_type, size, items, note, vid, page, country, region, city, lat, lon, ip_hash)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     now.toISOString(),
     cairoDay(now),
@@ -144,6 +166,7 @@ async function lead(request, env) {
     phone,
     type,
     size,
+    itemsJson,
     note,
     clip(body.vid, 64),
     clip(body.page, 200),
@@ -211,7 +234,14 @@ async function adminLeads(request, env) {
   const url = new URL(request.url);
   if (!keyOk(env, url.searchParams.get('key'))) return json({ ok: false }, 403);
   const rows = await env.DB.prepare(
-    `SELECT id, ts, name, phone, carpet_type, size, vid, page, region, city FROM leads ORDER BY id DESC LIMIT 50`
+    `SELECT id, ts, name, phone, carpet_type, size, items, vid, page, region, city FROM leads ORDER BY id DESC LIMIT 50`
   ).all();
-  return json({ ok: true, count: (rows.results || []).length, rows: rows.results || [] });
+  const out = (rows.results || []).map((r) => {
+    let items = [];
+    try { items = JSON.parse(r.items || '[]'); } catch (e) { items = []; }
+    if (!Array.isArray(items)) items = [];
+    if (!items.length && r.carpet_type) items = [{ type: r.carpet_type, size: r.size || '' }];
+    return { ...r, items };
+  });
+  return json({ ok: true, count: out.length, rows: out });
 }
