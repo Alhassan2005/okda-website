@@ -48,6 +48,12 @@
   }
   var geo = geoStored();
 
+  /* Our own checks load pages with ?okda_nocount=1 so they are never counted,
+     while still showing everything a visitor would see. */
+  function noCount() {
+    return /[?&]okda_nocount=1(&|$)/.test(location.search);
+  }
+
   var payload = {
     vid: vid, sid: sid, page: path,
     ref: document.referrer || '',
@@ -55,7 +61,7 @@
   };
   if (geo) { payload.lat = geo.lat; payload.lon = geo.lon; }
   try {
-    fetch('/api/v', {
+    if (!noCount()) fetch('/api/v', {
       method: 'POST', body: JSON.stringify(payload), keepalive: true,
       headers: { 'content-type': 'text/plain;charset=UTF-8' }
     }).catch(function () {});
