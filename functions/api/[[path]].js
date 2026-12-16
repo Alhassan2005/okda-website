@@ -7,6 +7,7 @@ export async function onRequestPost({ request, env, params }) {
   const route = (params.path || []).join('/');
   if (!env.DB) return noContent();
   try {
+    if (route === 'admin/purge') return await adminPurge(request, env);
     if (route === 'v') return await track(request, env);
     if (route === 'lead') return await lead(request, env);
   } catch (e) {
@@ -17,6 +18,8 @@ export async function onRequestPost({ request, env, params }) {
 
 export async function onRequestGet({ request, env, params }) {
   const route = (params.path || []).join('/');
+  if (route === 'admin/visitors') return await adminVisitors(request, env);
+  if (route === 'admin/leads') return await adminLeads(request, env);
   if (route === 'init') {
     const url = new URL(request.url);
     if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({ ok: false }, 403);
@@ -153,4 +156,62 @@ async function lead(request, env) {
   ).run();
 
   return json({ ok: true });
+}
+
+/* ---------- owner-only helpers (keyed by ADMIN_KEY) ---------- */
+
+function keyOk(env, value) {
+  return !!env.ADMIN_KEY && String(value || '') === env.ADMIN_KEY;
+}
+
+async function adminVisitors(request, env) {
+  const url = new URL(request.url);
+  if (!keyOk(env, url.searchParams.get('key'))) return json({ ok: false }, 403);
+  const rows = await env.DB.prepare(
+    `SELECT v.vid, v.views, v.sessions, v.first_ts, v.last_ts,
+            (SELECT COUNT(*) FROM views WHERE vid = v.vid) AS view_rows,
+            (SELECT device FROM views WHERE vid = v.vid ORDER BY id DESC LIMIT 1) AS device,
+            (SELECT region FROM views WHERE vid = v.vid ORDER BY id DESC LIMIT 1) AS region,
+            (SELECT city FROM views WHERE vid = v.vid ORDER BY id DESC LIMIT 1) AS city,
+            (SELECT country FROM views WHERE vid = v.vid ORDER BY id DESC LIMIT 1) AS country,
+            (SELECT asn FROM views WHERE vid = v.vid ORDER BY id DESC LIMIT 1) AS asn,
+            (SELECT colo FROM views WHERE vid = v.vid ORDER BY id DESC LIMIT 1) AS colo,
+            (SELECT COUNT(*) FROM leads WHERE vid = v.vid) AS leads
+     FROM visitors v ORDER BY v.views DESC LIMIT 200`
+  ).all();
+  const totals = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM views) AS views, (SELECT COUNT(*) FROM visitors) AS visitors, (SELECT COUNT(*) FROM leads) AS leads`
+  ).first();
+  return json({ ok: true, totals, rows: rows.results || [] });
+}
+
+async function adminPurge(request, env) {
+  const body = await readJson(request);
+  if (!body) return json({ ok: false }, 400);
+  if (!keyOk(env, body.key)) return json({ ok: false }, 403);
+  const vids = Array.isArray(body.vids) ? body.vids.filter((v) => typeof v === 'string' && ID_RE.test(v)) : [];
+  if (!vids.length) return json({ ok: false, error: 'no_vids' }, 400);
+  let views = 0;
+  let visitors = 0;
+  for (const vid of vids) {
+    const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM views WHERE vid = ?').bind(vid).first();
+    views += (before && before.n) || 0;
+    await env.DB.prepare('DELETE FROM views WHERE vid = ?').bind(vid).run();
+    await env.DB.prepare('DELETE FROM leads WHERE vid = ?').bind(vid).run();
+    const gone = await env.DB.prepare('DELETE FROM visitors WHERE vid = ?').bind(vid).run();
+    visitors += (gone && gone.meta && gone.meta.changes) || 0;
+  }
+  const totals = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM views) AS views, (SELECT COUNT(*) FROM visitors) AS visitors, (SELECT COUNT(*) FROM leads) AS leads`
+  ).first();
+  return json({ ok: true, removed: { views, visitors, vids: vids.length }, totals });
+}
+
+async function adminLeads(request, env) {
+  const url = new URL(request.url);
+  if (!keyOk(env, url.searchParams.get('key'))) return json({ ok: false }, 403);
+  const rows = await env.DB.prepare(
+    `SELECT id, ts, name, phone, carpet_type, size, vid, page, region, city FROM leads ORDER BY id DESC LIMIT 50`
+  ).all();
+  return json({ ok: true, count: (rows.results || []).length, rows: rows.results || [] });
 }
