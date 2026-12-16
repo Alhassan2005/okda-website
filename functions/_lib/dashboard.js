@@ -58,6 +58,10 @@ input.f:focus,select.f:focus{outline:2px solid var(--gold);outline-offset:1px}
 .lead-phone{display:inline-block;direction:ltr;font:800 17px/1.4 ui-monospace,Menlo,monospace;color:var(--gold);margin-top:4px;text-decoration:none}
 .lead-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .lead-note{font-size:12px;color:var(--text);margin-top:6px;border-inline-start:2px solid var(--gold);padding-inline-start:8px}
+.lead-items{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.lead-item{display:flex;justify-content:space-between;gap:10px;font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.lead-item b{color:var(--cream);font-weight:700}
+.lead-item span{color:var(--gold);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .lead-acts{display:flex;gap:8px;margin-top:9px}
 .lead-acts a{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--cream);text-decoration:none}
 .lead-acts a.pri{background:var(--gold);color:#151a20;border-color:var(--gold)}
@@ -251,10 +255,18 @@ const CLIENT = `
     if(d.leads.length){
       d.leads.forEach(function(l){
         var wa = 'https://wa.me/2' + String(l.phone||'').replace(/^0/,'');
-        var meta = [l.carpet_type, sizeLabel(l.size), (l.city? l.city + (l.region? ' · '+regionName(l.region) : '') : regionName(l.region))].filter(function(x){ return x && x!=='—'; }).join(' · ');
+        var its = [];
+        try { its = JSON.parse(l.items || '[]'); } catch(e) { its = []; }
+        if (!Array.isArray(its)) its = [];
+        if (!its.length && l.carpet_type) its = [{type: l.carpet_type, size: l.size}];
+        var where = (l.city? l.city + (l.region? ' · '+regionName(l.region) : '') : regionName(l.region));
+        var itemsHtml = its.length ? ('<div class="lead-items">' + its.map(function(it){
+          return '<div class="lead-item"><b>'+esc(it.type||'')+'</b><span>'+esc(sizeLabel(it.size))+'</span></div>';
+        }).join('') + '</div>') : '';
         h += '<div class="lead"><div class="lead-top"><b>'+esc(l.name||'من غير اسم')+'</b><span>'+esc(when(l.ts))+'</span></div>'
            + '<a class="lead-phone" href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a>'
-           + '<div class="lead-meta">'+esc(meta)+'</div>'
+           + '<div class="lead-meta">'+esc(where)+'</div>'
+           + itemsHtml
            + (l.note ? '<div class="lead-note">'+esc(l.note)+'</div>' : '')
            + '<div class="lead-acts"><a class="pri" href="'+wa+'" target="_blank" rel="noopener">واتساب</a><a href="tel:'+esc(l.phone)+'">اتصال</a></div></div>';
       });
@@ -284,7 +296,7 @@ const CLIENT = `
     }
     h += '</div>';
 
-    h += '<p class="tiny" style="margin:18px 0 8px">الموقع بيحدد المكان من شبكة الإنترنت بتاعة الزائر (المحافظة والمدينة). لو الزائر كتب موقعه بالظبط في الفورم، بيظهر في ملف الإكسل بإحداثياته.</p>';
+    h += '<p class="tiny" style="margin:18px 0 8px">الموقع بيحدد المكان من شبكة الإنترنت بتاعة الزائر: المحافظة والمدينة، من غير أي إذن ومن غير أي حاجة الزائر يعملها.</p>';
 
     el.innerHTML = h;
     exp.href = base + '/export.xlsx?days=' + days;
