@@ -1,4 +1,4 @@
-/* build: 2026-12-16b — OKDA visit counting and the optional "leave your number" form. No third-party scripts. */
+/* build: 2026-12-16c — OKDA visit counting and an optional "leave your number" form. No third-party scripts, no geolocation. */
 (function () {
   'use strict';
   var path = location.pathname || '/';
@@ -28,26 +28,6 @@
   }
   var vid = store(window.localStorage, 'okda_vid', rid);
   var sid = store(window.sessionStorage, 'okda_sid', rid);
-  var GEO_CHOICE = 'okda_geo_choice';
-  var GEO_POINTS = 'okda_geo_points';
-  function geoStored() {
-    try {
-      var raw = localStorage.getItem(GEO_POINTS);
-      if (!raw) return null;
-      var o = JSON.parse(raw);
-      if (!o || typeof o.lat !== 'number' || typeof o.lon !== 'number') return null;
-      if (o.ts && Date.now() - o.ts > 7 * 86400000) return null;
-      return o;
-    } catch (e) { return null; }
-  }
-  function geoChoice() {
-    try { return localStorage.getItem(GEO_CHOICE) || ''; } catch (e) { return ''; }
-  }
-  function setGeoChoice(v) {
-    try { localStorage.setItem(GEO_CHOICE, v); } catch (e) {}
-  }
-  var geo = geoStored();
-
   /* Our own checks load pages with ?okda_nocount=1 so they are never counted,
      while still showing everything a visitor would see. */
   function noCount() {
@@ -59,7 +39,6 @@
     ref: document.referrer || '',
     lang: navigator.language || ''
   };
-  if (geo) { payload.lat = geo.lat; payload.lon = geo.lon; }
   try {
     if (!noCount()) fetch('/api/v', {
       method: 'POST', body: JSON.stringify(payload), keepalive: true,
@@ -80,9 +59,7 @@
     errName: 'Please write your name', errPhone: 'Please write a mobile number (11 digits)', errType: 'Please choose the type you want', errSize: 'Please choose the size',
     close: 'Close', wa: 'Or message us on WhatsApp',
     items: 'What you are looking for', add: '+ Add another piece', del: 'Remove',
-    errItem: 'Choose the type and the size for this piece',
-    bannerTitle: 'Want us to point you to the nearest showroom?',
-    bannerYes: 'Agree', bannerNo: 'No thanks'
+    errItem: 'Choose the type and the size for this piece'
   } : {
     pill: 'سيب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
     intro: 'اكتب اسمك ورقم موبايلك والنوع والمقاس، ونكلمك في أقرب وقت.',
@@ -94,58 +71,8 @@
     errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه', errSize: 'اختار المقاس',
     close: 'إغلاق', wa: 'أو كلمنا واتساب',
     items: 'القطع اللي محتاجها', add: '+ أضف قطعة تانية', del: 'حذف',
-    errItem: 'اختار النوع والمقاس للسطر ده',
-    bannerTitle: 'عايزين نوصلك أسرع وأقرب فرع، تسمح؟',
-    bannerYes: 'موافق', bannerNo: 'لا شكرًا'
+    errItem: 'اختار النوع والمقاس للسطر ده'
   };
-  /* ---------- location consent banner ---------- */
-  function askLocation() {
-    if (!navigator.geolocation) return;
-    try { sessionStorage.setItem('okda_geo_asked', '1'); } catch (e) {}
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      geo = { lat: pos.coords.latitude, lon: pos.coords.longitude, ts: Date.now() };
-      try { localStorage.setItem(GEO_POINTS, JSON.stringify(geo)); } catch (e) {}
-    }, function () {
-      /* declined in the browser: the choice stays recorded, and nothing nags */
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
-  }
-
-  function showGeoBanner() {
-    var bar = document.createElement('div');
-    bar.className = 'okda-geo';
-    bar.innerHTML = '<b>' + T.bannerTitle + '</b>'
-      + '<div class="okda-geo__acts">'
-      + '<button type="button" class="okda-geo__yes">' + T.bannerYes + '</button>'
-      + '<button type="button" class="okda-geo__no">' + T.bannerNo + '</button>'
-      + '</div>';
-    document.body.appendChild(bar);
-    bar.querySelector('.okda-geo__yes').addEventListener('click', function () {
-      setGeoChoice('yes');
-      bar.parentNode && bar.parentNode.removeChild(bar);
-      askLocation();
-    });
-    bar.querySelector('.okda-geo__no').addEventListener('click', function () {
-      setGeoChoice('no');
-      bar.parentNode && bar.parentNode.removeChild(bar);
-    });
-  }
-
-  function leadOff() {
-    try { return localStorage.getItem('okda_lead_off') === '1'; } catch (e) { return false; }
-  }
-  var deferGeo = !leadOff();
-  function geoBoot() {
-    var savedChoice = geoChoice();
-    if (!savedChoice) {
-      showGeoBanner();
-    } else if (savedChoice === 'yes' && !geo) {
-      var asked = false;
-      try { asked = sessionStorage.getItem('okda_geo_asked') === '1'; } catch (e) {}
-      if (!asked) askLocation();
-    }
-  }
-  if (!deferGeo) geoBoot();
-
   var CATEGORY_FALLBACK = isEn
     ? ['Wool Rugs', 'Wool-on-Silk Rugs', 'Silk Rugs', '100% Natural Silk Rugs', 'Khan Mohammadi Afghani Rugs', 'Bukhara Pakistani Rugs', 'Modern Rugs']
     : ['سجاد صوف', 'سجاد صوف على حرير', 'سجاد حرير', 'سجاد حرير طبيعي 100%', 'سجاد خان محمدي أفغاني', 'سجاد بخارة باكستاني', 'سجاد مودرن'];
@@ -178,8 +105,12 @@
     + '.okda-wrap{position:fixed;inset:0;z-index:1400;display:none;align-items:flex-end;justify-content:center;'
     + 'background:rgba(6,10,16,.66);padding:0}'
     + '.okda-wrap.on{display:flex}'
+    + '.okda-x{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:34px;height:34px;border-radius:50%;'
+    + 'background:rgba(255,255,255,.06);border:1px solid rgba(240,227,201,.24);color:#e9e7e0;font:700 18px/1 Cairo,sans-serif;'
+    + 'cursor:pointer;padding:0;display:grid;place-items:center}'
+    + '.okda-x:hover{background:rgba(255,255,255,.12)}'
     + '.okda-lock{overflow:hidden !important;touch-action:none}'
-    + '.okda-sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#111a25;border:1px solid rgba(240,227,201,.18);'
+    + '.okda-sheet{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#111a25;border:1px solid rgba(240,227,201,.18);'
     + 'border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));'
     + '-webkit-overflow-scrolling:touch;overscroll-behavior:contain;'
     + 'font-family:"Cairo",sans-serif;color:#e9e7e0;direction:' + (isEn ? 'ltr' : 'rtl') + '}'
@@ -205,15 +136,6 @@
     + '.okda-msg.bad{display:block;background:rgba(199,107,98,.16);border:1px solid rgba(199,107,98,.5);color:#f2c8c3}'
     + '.okda-msg.good{display:block;background:rgba(47,158,107,.16);border:1px solid rgba(47,158,107,.5);color:#bfe8d3}'
     + '.okda-wa{display:block;text-align:center;margin-top:10px;font-size:11px;color:#c9aa70}'
-    + '.okda-geo{position:fixed;z-index:1260;inset-inline:10px;bottom:78px;max-width:460px;margin-inline:auto;'
-    + 'background:#111a25;border:1px solid rgba(201,170,112,.5);border-radius:14px;padding:12px 13px;'
-    + 'box-shadow:0 14px 40px rgba(0,0,0,.5);font-family:Cairo,sans-serif;direction:' + (isEn ? 'ltr' : 'rtl') + '}'
-    + '.okda-geo b{display:block;font-size:13px;line-height:1.7;color:#f0e3c9;margin-bottom:10px}'
-    + '.okda-geo__acts{display:flex;gap:8px}'
-    + '.okda-geo__acts button{flex:1;padding:11px;border-radius:10px;font:700 13px Cairo,sans-serif;cursor:pointer;min-height:44px}'
-    + '.okda-geo__yes{background:#c9aa70;color:#151a20;border:0}'
-    + '.okda-geo__no{background:transparent;color:#c9aa70;border:1px solid rgba(201,170,112,.45);font-weight:600}'
-    + '@media(min-width:600px){.okda-geo{bottom:86px;inset-inline-end:20px;inset-inline-start:auto;max-width:360px}}'
     + '.okda-req{display:inline-block;font-size:9px;color:#c9aa70;border:1px solid rgba(201,170,112,.55);'
     + 'border-radius:6px;padding:1px 5px;margin-inline-start:5px;vertical-align:middle;line-height:1.5}'
     + '.okda-opt{display:inline-block;font-size:9px;color:#8b95a1;margin-inline-start:5px;vertical-align:middle}'
@@ -234,7 +156,8 @@
   var wrap = document.createElement('div');
   wrap.className = 'okda-wrap';
   wrap.innerHTML = ''
-    + '<div class="okda-sheet" role="dialog" aria-modal="true" aria-label="' + T.title + '">'
+    + '<div class="okda-sheet" role="dialog" aria-modal="false" aria-label="' + T.title + '">'
+    + '<button type="button" class="okda-x" aria-label="' + T.close + '" title="' + T.close + '">×</button>'
     + '<h3>' + T.title + '</h3><p class="m">' + T.intro + '</p>'
     + '<form novalidate>'
     + '<label for="okdaName">' + T.name + '<span class="okda-req">' + T.req + '</span></label>'
@@ -355,18 +278,6 @@
   var sheet = wrap.querySelector('.okda-sheet');
   var vv = window.visualViewport;
 
-  /* The form is mandatory: until it is sent, the page underneath is locked -
-     no scrolling and no taps reach the site. */
-  function lockPage(on) {
-    var d = document.documentElement, b = document.body;
-    if (on) {
-      d.classList.add('okda-lock'); b.classList.add('okda-lock');
-      d.style.overflow = 'hidden'; b.style.overflow = 'hidden';
-    } else {
-      d.classList.remove('okda-lock'); b.classList.remove('okda-lock');
-      d.style.overflow = ''; b.style.overflow = '';
-    }
-  }
   /* Keep the sheet inside the space the phone keyboard leaves free, so the
      send button stays reachable while typing. */
   function fitViewport() {
@@ -385,7 +296,6 @@
     loadCategories();
     if (!opened) { document.body.appendChild(wrap); opened = true; }
     wrap.classList.add('on');
-    lockPage(true);
     fitViewport();
     setTimeout(function () {
       var f = wrap.querySelector('input[name=name]');
@@ -393,45 +303,37 @@
       fitViewport();
     }, 60);
   }
-  function unlock() {
+  /* The form is optional: it closes on the × button, a tap on the backdrop or
+     Esc, and the page behind is never locked. */
+  function close() {
     wrap.classList.remove('on');
     wrap.style.height = '';
     wrap.style.top = '';
     sheet.style.maxHeight = '';
-    lockPage(false);
-    try { localStorage.setItem('okda_lead_off', '1'); } catch (e) {}
-    if (deferGeo) { deferGeo = false; geoBoot(); }
   }
 
-  /* There is no way out except sending: Esc, a tap on the backdrop and any tap
-     on the page behind are swallowed. */
   document.addEventListener('keydown', function (e) {
     if (!wrap.classList.contains('on')) return;
-    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); }
+    if (e.key === 'Escape' || e.key === 'Esc') close();
   }, true);
-  document.addEventListener('click', function (e) {
-    if (!wrap.classList.contains('on')) return;
-    if (!sheet.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-  ['wheel', 'touchmove'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) {
-      if (!wrap.classList.contains('on')) return;
-      if (!sheet.contains(e.target)) e.preventDefault();
-    }, { passive: false, capture: true });
+  wrap.addEventListener('click', function (e) {
+    if (!sheet.contains(e.target)) close();
   });
+  wrap.querySelector('.okda-x').addEventListener('click', close);
 
-  /* First visit: the form comes up on its own. Once it is sent, okda_lead_off
-     keeps it away for good. */
-  if (!leadOff()) {
-    addItem();
-    var start = function () { setTimeout(open, 700); };
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', start);
-    } else {
-      start();
-    }
+  /* Nothing opens on its own. A small button in the corner opens the form for
+     whoever wants to leave a number; the page itself is never blocked. */
+  addItem();
+  var pill = document.createElement('button');
+  pill.type = 'button';
+  pill.className = 'okda-pill';
+  pill.innerHTML = '<i aria-hidden="true">☎</i>' + T.pill;
+  pill.addEventListener('click', open);
+  var mountPill = function () { document.body.appendChild(pill); };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountPill);
   } else {
-    addItem();
+    mountPill();
   }
 
   function markError(inputId, errId, on) {
@@ -515,8 +417,6 @@
       carpet_type: items[0].type, size: items[0].size,
       note: noteEl.value
     };
-    geo = geoStored() || geo;
-    if (geo) { body.lat = geo.lat; body.lon = geo.lon; }
     var btn = form.querySelector('.okda-send');
     btn.disabled = true;
     fetch('/api/lead', {
@@ -528,8 +428,7 @@
         box.className = 'okda-msg good';
         box.textContent = T.ok;
         form.reset();
-        try { localStorage.setItem('okda_lead_off', '1'); } catch (e2) {}
-        setTimeout(unlock, 900);
+        setTimeout(close, 1400);
       } else if (res && res.error === 'items') {
         box.className = 'okda-msg bad';
         box.textContent = T.errItem;
