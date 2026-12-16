@@ -79,6 +79,8 @@
     req: 'required', opt: 'optional', pick: 'Choose the type',
     errName: 'Please write your name', errPhone: 'Please write a mobile number (11 digits)', errType: 'Please choose the type you want', errSize: 'Please choose the size',
     close: 'Close', wa: 'Or message us on WhatsApp',
+    items: 'What you are looking for', add: '+ Add another piece', del: 'Remove',
+    errItem: 'Choose the type and the size for this piece',
     bannerTitle: 'Want us to point you to the nearest showroom?',
     bannerYes: 'Agree', bannerNo: 'No thanks'
   } : {
@@ -91,6 +93,8 @@
     req: 'مطلوب', opt: 'اختياري', pick: 'اختار النوع',
     errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه', errSize: 'اختار المقاس',
     close: 'إغلاق', wa: 'أو كلمنا واتساب',
+    items: 'القطع اللي محتاجها', add: '+ أضف قطعة تانية', del: 'حذف',
+    errItem: 'اختار النوع والمقاس للسطر ده',
     bannerTitle: 'عايزين نوصلك أسرع وأقرب فرع، تسمح؟',
     bannerYes: 'موافق', bannerNo: 'لا شكرًا'
   };
@@ -188,6 +192,11 @@
     + '.okda-sheet input:focus,.okda-sheet select:focus{outline:2px solid #c9aa70;outline-offset:1px}'
     + '.okda-row{display:flex;gap:8px}.okda-row>div{flex:1;min-width:0}'
     + 'color:#c9aa70;border-radius:10px;padding:8px 11px;font:600 11px Cairo,sans-serif;cursor:pointer}'
+    + '.okda-item{margin-bottom:10px}'
+    + '.okda-item .okda-row{gap:6px;align-items:center}'
+    + '.okda-item__del{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(240,227,201,.2);background:none;color:#c9aa70;font:700 16px/1 Cairo,sans-serif;cursor:pointer}'
+    + '.okda-add{width:100%;margin:2px 0 8px;padding:10px;border-radius:11px;border:1px dashed rgba(201,170,112,.55);background:none;color:#c9aa70;font:700 12px Cairo,sans-serif;cursor:pointer}'
+    + '.okda-add:hover{background:rgba(201,170,112,.08)}'
     + '.okda-actions{display:flex;gap:8px;margin-top:14px}'
     + '.okda-send{flex:1;padding:13px;border-radius:12px;border:0;background:#c9aa70;color:#151a20;font:800 14px Cairo,sans-serif;cursor:pointer}'
     + '.okda-cancel{padding:13px 16px;border-radius:12px;border:1px solid rgba(240,227,201,.2);background:none;color:#c9aa70;'
@@ -231,38 +240,92 @@
     + '<label for="okdaName">' + T.name + '<span class="okda-req">' + T.req + '</span></label>'
     + '<input id="okdaName" name="name" type="text" autocomplete="name" maxlength="80">'
     + '<div class="okda-field-err" id="okdaErrName">' + T.errName + '</div>'
-    + '<div class="okda-row">'
-    + '<div><label for="okdaPhone">' + T.phone + '<span class="okda-req">' + T.req + '</span></label>'
+    + '<label for="okdaPhone">' + T.phone + '<span class="okda-req">' + T.req + '</span></label>'
     + '<input id="okdaPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">'
-    + '<div class="okda-field-err" id="okdaErrPhone">' + T.errPhone + '</div></div>'
-    + '</div>'
-    + '<div class="okda-row">'
-    + '<div><label for="okdaType">' + T.type + '<span class="okda-req">' + T.req + '</span></label>'
-    + '<select id="okdaType" name="type">' + typeOptions + '</select>'
-    + '<div class="okda-field-err" id="okdaErrType">' + T.errType + '</div></div>'
-    + '<div><label for="okdaSize">' + T.size + '<span class="okda-req">' + T.req + '</span></label><select id="okdaSize" name="size">' + sizeOptions + '</select>'
-    + '<div class="okda-field-err" id="okdaErrSize">' + T.errSize + '</div></div>'
-    + '</div>'
-    + '<label for="okdaNote">' + T.note + '<span class="okda-opt">' + T.opt + '</span></label><input id="okdaNote" name="note" type="text" maxlength="300">'
+    + '<div class="okda-field-err" id="okdaErrPhone">' + T.errPhone + '</div>'
+    + '<label>' + T.items + '<span class="okda-req">' + T.req + '</span></label>'
+    + '<div class="okda-items" id="okdaItems"></div>'
+    + '<button type="button" class="okda-add" id="okdaAdd">' + T.add + '</button>'
+    + '<label for="okdaNote">' + T.note + '<span class="okda-opt">' + T.opt + '</span></label>'
+    + '<input id="okdaNote" name="note" type="text" maxlength="300">'
     + '<div class="okda-msg" id="okdaMsg"></div>'
     + '<div class="okda-actions"><button type="submit" class="okda-send">' + T.send + '</button></div>'
     + '</form>'
     + '<a class="okda-wa" href="https://wa.me/201222663171" target="_blank" rel="noopener">' + T.wa + '</a>'
     + '</div>';
 
-  var msg = null;
+  var itemsBox = wrap.querySelector('#okdaItems');
+  var typeList = [];
   var opened = false;
-
   var categoriesLoaded = false;
 
-  function fillTypes(list) {
-    var sel = wrap.querySelector('#okdaType');
-    if (!sel) return;
-    var html = '<option value="">' + T.pick + '</option>';
-    for (var i = 0; i < list.length; i++) {
-      html += '<option value="' + String(list[i]).replace(/"/g, '&quot;') + '">' + list[i] + '</option>';
+  /* One line per piece: a type and its size. The first line cannot be removed. */
+  function addItem(keepValues) {
+    var item = document.createElement('div');
+    item.className = 'okda-item';
+    item.innerHTML = ''
+      + '<div class="okda-row">'
+      + '<div class="okda-fld"><select class="okda-type">' + typeOptions + '</select></div>'
+      + '<div class="okda-fld"><select class="okda-size">' + sizeOptions + '</select></div>'
+      + '<button type="button" class="okda-item__del" aria-label="' + T.del + '" title="' + T.del + '">×</button>'
+      + '</div>'
+      + '<div class="okda-field-err okda-item__err">' + T.errItem + '</div>';
+    itemsBox.appendChild(item);
+    if (typeList.length) {
+      var sel = item.querySelector('.okda-type');
+      var html = '<option value="">' + T.pick + '</option>';
+      for (var k = 0; k < typeList.length; k++) {
+        html += '<option value="' + String(typeList[k]).replace(/"/g, '&quot;') + '">' + typeList[k] + '</option>';
+      }
+      sel.innerHTML = html;
     }
-    sel.innerHTML = html;
+    var del = item.querySelector('.okda-item__del');
+    del.addEventListener('click', function () {
+      if (itemsBox.children.length <= 1) return;
+      itemsBox.removeChild(item);
+      refreshDel();
+      fitViewport();
+    });
+    var selects = item.querySelectorAll('select');
+    for (var q = 0; q < selects.length; q++) {
+      selects[q].addEventListener('change', function () { markItem(item, false); });
+      selects[q].addEventListener('focus', function () {
+        setTimeout(function () { fitViewport(); }, 260);
+      });
+    }
+    refreshDel();
+    return item;
+  }
+
+  function refreshDel() {
+    var kids = itemsBox.children;
+    for (var i = 0; i < kids.length; i++) {
+      var b = kids[i].querySelector('.okda-item__del');
+      if (b) b.style.display = (i === 0 || kids.length < 2) ? 'none' : '';
+    }
+  }
+
+  function markItem(item, on) {
+    if (!item) return;
+    item.classList.toggle('okda-bad-item', on);
+    var err = item.querySelector('.okda-item__err');
+    if (err) err.classList.toggle('on', on);
+    var sels = item.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) sels[i].classList.toggle('okda-bad', on);
+  }
+
+  function fillTypes(list) {
+    typeList = (list && list.length) ? list : CATEGORY_FALLBACK;
+    var sels = itemsBox.querySelectorAll('.okda-type');
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i], keep = sel.value;
+      var html = '<option value="">' + T.pick + '</option>';
+      for (var k = 0; k < typeList.length; k++) {
+        html += '<option value="' + String(typeList[k]).replace(/"/g, '&quot;') + '">' + typeList[k] + '</option>';
+      }
+      sel.innerHTML = html;
+      if (keep) sel.value = keep;
+    }
   }
 
   function loadCategories() {
@@ -280,6 +343,14 @@
       fillTypes(CATEGORY_FALLBACK);
     });
   }
+
+  wrap.querySelector('#okdaAdd').addEventListener('click', function () {
+    var item = addItem();
+    fitViewport();
+    try { item.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    var sel = item.querySelector('.okda-type');
+    if (sel) sel.focus();
+  });
 
   var sheet = wrap.querySelector('.okda-sheet');
   var vv = window.visualViewport;
@@ -349,17 +420,19 @@
     }, { passive: false, capture: true });
   });
 
-  /* First visit: the form comes up on its own. Once it is closed or sent,
-     okda_lead_off keeps it away for good. */
+  /* First visit: the form comes up on its own. Once it is sent, okda_lead_off
+     keeps it away for good. */
   if (!leadOff()) {
+    addItem();
     var start = function () { setTimeout(open, 700); };
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', start);
     } else {
       start();
     }
+  } else {
+    addItem();
   }
-
 
   function markError(inputId, errId, on) {
     var input = wrap.querySelector('#' + inputId);
@@ -368,7 +441,7 @@
     if (err) err.classList.toggle('on', on);
   }
 
-  ['okdaName', 'okdaPhone', 'okdaType', 'okdaSize'].forEach(function (id) {
+  ['okdaName', 'okdaPhone'].forEach(function (id) {
     var el = wrap.querySelector('#' + id);
     if (!el) return;
     var errId = 'okdaErr' + id.slice(5);
@@ -377,8 +450,7 @@
     el.addEventListener('change', clear);
   });
 
-
-  ['okdaName', 'okdaPhone', 'okdaType', 'okdaSize', 'okdaNote'].forEach(function (id) {
+  ['okdaName', 'okdaPhone', 'okdaNote'].forEach(function (id) {
     var el = wrap.querySelector('#' + id);
     if (!el) return;
     el.addEventListener('focus', function () {
@@ -407,35 +479,41 @@
 
     var nameEl = wrap.querySelector('#okdaName');
     var phoneEl = wrap.querySelector('#okdaPhone');
-    var typeEl = wrap.querySelector('#okdaType');
-    var sizeEl = wrap.querySelector('#okdaSize');
     var noteEl = wrap.querySelector('#okdaNote');
 
     var nameVal = (nameEl.value || '').trim().replace(/\s+/g, ' ');
     var phoneVal = normPhone(phoneEl.value);
-    var typeVal = typeEl.value || '';
-    var sizeVal = sizeEl.value || '';
 
     var badName = nameVal.length < 2;
     var badPhone = !/^01[0-9]{9}$/.test(phoneVal);
-    var badType = !typeVal;
-    var badSize = !sizeVal;
-
     markError('okdaName', 'okdaErrName', badName);
     markError('okdaPhone', 'okdaErrPhone', badPhone);
-    markError('okdaType', 'okdaErrType', badType);
-    markError('okdaSize', 'okdaErrSize', badSize);
 
-    if (badName || badPhone || badType || badSize) {
-      var first = badName ? nameEl : (badPhone ? phoneEl : (badType ? typeEl : sizeEl));
-      try { first.focus(); first.scrollIntoView({ block: 'center' }); } catch (err) {}
+    var rows = [].slice.call(itemsBox.querySelectorAll('.okda-item'));
+    var items = [];
+    var firstBadItem = null;
+    for (var i = 0; i < rows.length; i++) {
+      var t = rows[i].querySelector('.okda-type').value || '';
+      var sz = rows[i].querySelector('.okda-size').value || '';
+      var bad = !t || !sz;
+      markItem(rows[i], bad);
+      if (bad && !firstBadItem) firstBadItem = rows[i];
+      if (!bad) items.push({ type: t, size: sz });
+    }
+    if (!rows.length) { addItem(); firstBadItem = itemsBox.querySelector('.okda-item'); markItem(firstBadItem, true); }
+
+    if (badName || badPhone || firstBadItem || !items.length) {
+      var target = badName ? nameEl : (badPhone ? phoneEl : (firstBadItem ? firstBadItem.querySelector('.okda-type') : null));
+      if (target) { try { target.focus(); target.scrollIntoView({ block: 'center' }); } catch (err) {} }
       fitViewport();
       return;
     }
 
     var body = {
       vid: vid, page: path, name: nameVal, phone: phoneVal,
-      carpet_type: typeVal, size: sizeVal, note: noteEl.value
+      items: items,
+      carpet_type: items[0].type, size: items[0].size,
+      note: noteEl.value
     };
     geo = geoStored() || geo;
     if (geo) { body.lat = geo.lat; body.lon = geo.lon; }
@@ -452,7 +530,11 @@
         form.reset();
         try { localStorage.setItem('okda_lead_off', '1'); } catch (e2) {}
         setTimeout(unlock, 900);
-      } else if (res && (res.error === 'name' || res.error === 'phone' || res.error === 'type')) {
+      } else if (res && res.error === 'items') {
+        box.className = 'okda-msg bad';
+        box.textContent = T.errItem;
+        if (firstBadItem) markItem(firstBadItem, true);
+      } else if (res && (res.error === 'name' || res.error === 'phone')) {
         markError('okda' + res.error.charAt(0).toUpperCase() + res.error.slice(1), 'okdaErr' + res.error.charAt(0).toUpperCase() + res.error.slice(1), true);
       } else {
         box.className = 'okda-msg bad';
