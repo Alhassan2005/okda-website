@@ -243,6 +243,14 @@ const CLIENT = `
     ], function(r){return r.k;}, function(r){return r.v;}, function(r){return n(r.v)+' زائر';});
     h += '</div>';
 
+    h += '<div class="h">المحافظات <small>مرتبة بعدد الزيارات</small></div><div class="card">';
+    h += bars(d.regions, function(r){return regionName(r.region);}, function(r){return r.views;}, function(r){return n(r.views)+' زيارة · '+n(r.visitors)+' زائر';});
+    h += '</div>';
+
+    h += '<div class="h">المدن <small>بالظبط من فين</small></div><div class="card">';
+    h += bars(d.cities, function(r){return (r.city||'غير معروف')+' — '+regionName(r.region);}, function(r){return r.views;}, function(r){return n(r.views)+' زيارة';});
+    h += '</div>';
+
     h += '<div class="h">العملاء اللي سابوا رقمهم <small>'+n(d.leads.length)+'</small></div>';
     if(d.leads.length){
       d.leads.forEach(function(l){
@@ -251,11 +259,13 @@ const CLIENT = `
         try { its = JSON.parse(l.items || '[]'); } catch(e) { its = []; }
         if (!Array.isArray(its)) its = [];
         if (!its.length && l.carpet_type) its = [{type: l.carpet_type, size: l.size}];
+        var where = (l.city? l.city + (l.region? ' · '+regionName(l.region) : '') : regionName(l.region));
         var itemsHtml = its.length ? ('<div class="lead-items">' + its.map(function(it){
           return '<div class="lead-item"><b>'+esc(it.type||'')+'</b><span>'+esc(sizeLabel(it.size))+'</span></div>';
         }).join('') + '</div>') : '';
         h += '<div class="lead"><div class="lead-top"><b>'+esc(l.name||'من غير اسم')+'</b><span>'+esc(when(l.ts))+'</span></div>'
            + '<a class="lead-phone" href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a>'
+           + '<div class="lead-meta">'+esc(where)+'</div>'
            + itemsHtml
            + (l.note ? '<div class="lead-note">'+esc(l.note)+'</div>' : '')
            + '<div class="lead-acts"><a class="pri" href="'+wa+'" target="_blank" rel="noopener">واتساب</a><a href="tel:'+esc(l.phone)+'">اتصال</a></div></div>';
@@ -279,12 +289,14 @@ const CLIENT = `
     h += '<div class="h">آخر الزيارات</div><div class="card">';
     if(d.recent.length){
       d.recent.forEach(function(v){
-        h += '<div class="rv"><span class="t">'+esc(when(v.ts))+'</span><span class="p">'+esc(v.page||'/')+'</span><span class="g">'+esc(deviceName(v.device))+'</span></div>';
+        h += '<div class="rv"><span class="t">'+esc(when(v.ts))+'</span><span class="p">'+esc(v.page||'/')+'</span><span class="g">'+esc((v.city||'—')+' · '+regionName(v.region))+'</span></div>';
       });
     } else {
       h += '<div class="empty">مفيش زيارات في الفترة دي.</div>';
     }
     h += '</div>';
+
+    h += '<p class="tiny" style="margin:18px 0 8px">المكان بيتحدد من شبكة الإنترنت بتاعة الزائر (المحافظة والمدينة). الموقع مش بيطلب إذن الموقع من المتصفح ومش بيسجل إحداثيات.</p>';
 
     el.innerHTML = h;
     exp.href = base + '/export.xlsx?days=' + days;

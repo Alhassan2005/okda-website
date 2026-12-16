@@ -30,6 +30,23 @@ export async function collect(env, days) {
        FROM views WHERE day >= ? GROUP BY day ORDER BY day`
   ).bind(since);
 
+  const regionsStmt = env.DB.prepare(
+    `SELECT COALESCE(NULLIF(region, ''), '') AS region,
+            COUNT(*) AS views,
+            COUNT(DISTINCT vid) AS visitors
+       FROM views WHERE day >= ?
+       GROUP BY 1 ORDER BY views DESC LIMIT 25`
+  ).bind(since);
+
+  const citiesStmt = env.DB.prepare(
+    `SELECT COALESCE(NULLIF(region, ''), '') AS region,
+            COALESCE(NULLIF(city, ''), '') AS city,
+            COUNT(*) AS views,
+            COUNT(DISTINCT vid) AS visitors
+       FROM views WHERE day >= ?
+       GROUP BY 1, 2 ORDER BY views DESC LIMIT 40`
+  ).bind(since);
+
   const pagesStmt = env.DB.prepare(
     `SELECT page, COUNT(*) AS views FROM views WHERE day >= ? GROUP BY 1 ORDER BY views DESC LIMIT 15`
   ).bind(since);
@@ -66,14 +83,14 @@ export async function collect(env, days) {
   ).bind(since);
 
   const recentStmt = env.DB.prepare(
-    `SELECT ts, page, device FROM views WHERE day >= ? ORDER BY id DESC LIMIT 30`
+    `SELECT ts, page, region, city, device FROM views WHERE day >= ? ORDER BY id DESC LIMIT 30`
   ).bind(since);
 
   const [
-    totals, visitorRow, leadsCount, daysRows, pages, devices, referrers,
+    totals, visitorRow, leadsCount, daysRows, regions, cities, pages, devices, referrers,
     repeat, topVisitors, leads, recent
   ] = await env.DB.batch([
-    totalsStmt, visitorStmt, leadsStmt, daysStmt, pagesStmt,
+    totalsStmt, visitorStmt, leadsStmt, daysStmt, regionsStmt, citiesStmt, pagesStmt,
     devicesStmt, referrersStmt, repeatStmt, topVisitorsStmt, leadsStmt2, recentStmt
   ]);
 
@@ -124,6 +141,8 @@ export async function collect(env, days) {
       sixPlus: repeatMap['6+'] || 0
     },
     series: daysRows.results || [],
+    regions: regions.results || [],
+    cities: cities.results || [],
     pages: pages.results || [],
     devices: devices.results || [],
     referrers: referrerList,
