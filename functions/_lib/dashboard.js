@@ -195,8 +195,11 @@ const CLIENT = `
     }).join('');
   }
 
+  var PERIODS = {7:'آخر 7 أيام', 30:'آخر 30 يوم', 90:'آخر 90 يوم', 0:'كل الوقت'};
+  var PERIOD_TAIL = {7:'خلال الأسبوع ده', 30:'خلال الشهر ده', 90:'خلال التلات شهور دي', 0:'من أول ما الموقع فتح'};
   function render(d){
     var t = d.totals;
+    var periodLabel = PERIODS[days] || 'آخر 30 يوم';
     var h = '';
     h += '<div class="kpis">';
     h += '<div class="kpi gold"><div class="n">'+n(t.sessions)+'</div><div class="l">زيارة</div></div>';
@@ -205,9 +208,28 @@ const CLIENT = `
     h += '<div class="kpi"><div class="n">'+n(t.leads)+'</div><div class="l">عميل ساب رقمه</div></div>';
     h += '</div>';
 
-    h += '<div class="card" style="margin-top:10px"><div class="muted">منهم '+n(t.newVisitors)+' زائر جديد، و'+n(t.returningVisitors)+' رجعوا تاني. عدد اللي دخلوا أكتر من مرة: '+n(t.repeatVisitors)+'.</div></div>';
+    var tail = PERIOD_TAIL[days] || 'في الفترة دي';
+    var line1, line2;
+    if (t.visitors === 0) {
+      line1 = periodLabel + ': مفيش زوار في الفترة دي.';
+      line2 = '';
+    } else if (t.returningVisitors === 0) {
+      line1 = periodLabel + ': ' + n(t.visitors) + ' زائر. كلهم أول زيارة ليهم كانت في الفترة دي، ومفيش حد كان زار الموقع قبل كده.';
+      line2 = t.repeatVisitors > 0
+        ? 'ومن الـ' + n(t.visitors) + ' دول، ' + n(t.repeatVisitors) + ' رجعوا دخلوا تاني ' + tail + '.'
+        : 'ومحدش فيهم دخل تاني ' + tail + '.';
+    } else {
+      line1 = periodLabel + ': ' + n(t.visitors) + ' زائر. منهم ' + n(t.newVisitors) + ' أول زيارة ليهم كانت في الفترة دي، و' + n(t.returningVisitors) + ' كانوا زاروا الموقع قبل كده.';
+      line2 = t.repeatVisitors > 0
+        ? 'ومن الـ' + n(t.visitors) + ' دول، ' + n(t.repeatVisitors) + ' رجعوا دخلوا تاني ' + tail + '.'
+        : 'ومحدش فيهم دخل تاني ' + tail + '.';
+    }
+    h += '<div class="card" style="margin-top:10px">'
+       + '<div class="muted" style="color:#e9e7e0">' + line1 + '</div>'
+       + (line2 ? '<div class="muted" style="margin-top:6px">' + line2 + '</div>' : '')
+       + '</div>';
 
-    h += '<div class="h">الزوار رجعوا كام مرة <small>كل الوقت</small></div><div class="card">';
+    h += '<div class="h">كام مرة دخل كل زائر <small>'+periodLabel+'</small></div><div class="card">';
     var rep = d.repeat;
     h += bars([
       {k:'مرة واحدة', v:rep.one},
