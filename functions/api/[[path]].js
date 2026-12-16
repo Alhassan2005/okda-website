@@ -105,7 +105,10 @@ function normalizePhone(raw) {
   return digits;
 }
 
+let schemaReady = false;
+
 async function lead(request, env) {
+  if (!schemaReady) { await ensureSchema(env); schemaReady = true; }
   const body = await readJson(request);
   if (!body) return json({ ok: false, error: 'bad_request' }, 400);
 
