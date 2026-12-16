@@ -19,6 +19,7 @@ export async function onRequestPost({ request, env, params }) {
 export async function onRequestGet({ request, env, params }) {
   const route = (params.path || []).join('/');
   if (route === 'admin/visitors') return await adminVisitors(request, env);
+  if (route === 'admin/leads') return await adminLeads(request, env);
   if (route === 'init') {
     const url = new URL(request.url);
     if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({ ok: false }, 403);
@@ -204,4 +205,13 @@ async function adminPurge(request, env) {
     `SELECT (SELECT COUNT(*) FROM views) AS views, (SELECT COUNT(*) FROM visitors) AS visitors, (SELECT COUNT(*) FROM leads) AS leads`
   ).first();
   return json({ ok: true, removed: { views, visitors, vids: vids.length }, totals });
+}
+
+async function adminLeads(request, env) {
+  const url = new URL(request.url);
+  if (!keyOk(env, url.searchParams.get('key'))) return json({ ok: false }, 403);
+  const rows = await env.DB.prepare(
+    `SELECT id, ts, name, phone, carpet_type, size, vid, page, region, city FROM leads ORDER BY id DESC LIMIT 50`
+  ).all();
+  return json({ ok: true, count: (rows.results || []).length, rows: rows.results || [] });
 }
