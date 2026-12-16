@@ -1,4 +1,4 @@
-/* OKDA — visit counting and the optional "leave your number" form. No third-party scripts. */
+/* build: 2026-12-16b — OKDA visit counting and the optional "leave your number" form. No third-party scripts. */
 (function () {
   'use strict';
   var path = location.pathname || '/';
