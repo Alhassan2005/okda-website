@@ -213,6 +213,7 @@ async function adminPurge(request, env) {
   if (!body) return json({ ok: false }, 400);
   if (!keyOk(env, body.key)) return json({ ok: false }, 403);
   const vids = Array.isArray(body.vids) ? body.vids.filter((v) => typeof v === 'string' && ID_RE.test(v)) : [];
+  const visitsOnly = !!body.visits_only;
   if (!vids.length) return json({ ok: false, error: 'no_vids' }, 400);
   let views = 0;
   let visitors = 0;
@@ -220,7 +221,7 @@ async function adminPurge(request, env) {
     const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM views WHERE vid = ?').bind(vid).first();
     views += (before && before.n) || 0;
     await env.DB.prepare('DELETE FROM views WHERE vid = ?').bind(vid).run();
-    await env.DB.prepare('DELETE FROM leads WHERE vid = ?').bind(vid).run();
+    if (!visitsOnly) await env.DB.prepare('DELETE FROM leads WHERE vid = ?').bind(vid).run();
     const gone = await env.DB.prepare('DELETE FROM visitors WHERE vid = ?').bind(vid).run();
     visitors += (gone && gone.meta && gone.meta.changes) || 0;
   }
