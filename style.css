@@ -216,7 +216,7 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 .pieces__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,26px)}
 .piece-card{display:flex;flex-direction:column;border:1px solid rgba(201,170,112,.22);background:rgba(255,255,255,.03);overflow:hidden;transition:border-color .4s ease,transform .4s ease}
 .piece-card:hover{border-color:rgba(201,170,112,.55);transform:translateY(-3px)}
-.piece-card__media{background:#f6f3ee;overflow:hidden;aspect-ratio:3/4;display:grid;place-items:center;padding:6px}
+.piece-card__media{background:#fff;overflow:hidden;aspect-ratio:2/3;display:grid;place-items:center;padding:0}
 .piece-card__media img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .8s ease}
 .piece-card:hover .piece-card__media img{transform:scale(1.03)}
 .piece-card__body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
