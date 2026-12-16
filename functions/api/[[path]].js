@@ -111,9 +111,13 @@ async function lead(request, env) {
   const phone = normalizePhone(body.phone);
   if (!phone) return json({ ok: false, error: 'phone' }, 400);
 
-  const size = SIZES.includes(clip(body.size, 20)) ? clip(body.size, 20) : '';
-  const type = TYPES.includes(clip(body.carpet_type, 40)) ? clip(body.carpet_type, 40) : '';
   const name = clip(body.name, 80);
+  if (name.length < 2) return json({ ok: false, error: 'name' }, 400);
+
+  const type = TYPES.includes(clip(body.carpet_type, 40)) ? clip(body.carpet_type, 40) : '';
+  if (!type) return json({ ok: false, error: 'type' }, 400);
+
+  const size = SIZES.includes(clip(body.size, 20)) ? clip(body.size, 20) : '';
   const note = clip(body.note, 300);
   const lat = Number(body.lat);
   const lon = Number(body.lon);
