@@ -56,8 +56,25 @@
     errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه',
     close: 'إغلاق', wa: 'أو كلمنا واتساب'
   };
-  var TYPES = ['صوف', 'صوف على حرير', 'حرير', 'حرير طبيعي', 'خان محمدي أفغاني', 'بخارة باكستاني', 'مودرن'];
-  var TYPES_EN = ['Wool', 'Wool on silk', 'Silk', 'Natural silk', 'Khan Mohammadi', 'Bukhara', 'Modern'];
+  var CATEGORY_FALLBACK = isEn
+    ? ['Wool Rugs', 'Wool-on-Silk Rugs', 'Silk Rugs', '100% Natural Silk Rugs', 'Khan Mohammadi Afghani Rugs', 'Bukhara Pakistani Rugs', 'Modern Rugs']
+    : ['سجاد صوف', 'سجاد صوف على حرير', 'سجاد حرير', 'سجاد حرير طبيعي 100%', 'سجاد خان محمدي أفغاني', 'سجاد بخارة باكستاني', 'سجاد مودرن'];
+
+  // The type list is read from the site's own collection grid, so it always
+  // matches the names a customer sees, in the language of the page.
+  function readCategories(doc) {
+    var grid = (doc || document).querySelector('.price-grid');
+    if (!grid) return [];
+    var out = [];
+    var cards = grid.querySelectorAll('a.price-card');
+    for (var i = 0; i < cards.length; i++) {
+      var h3 = cards[i].querySelector('h3');
+      var label = h3 ? (h3.textContent || '').trim() : '';
+      if (label) out.push(label);
+    }
+    return out;
+  }
+
   var SIZES = ['80x120', '120x180', '160x240', '2x3', '250x350', '3x4'];
 
   var css = ''
@@ -105,9 +122,6 @@
   document.head.appendChild(style);
 
   var typeOptions = '<option value="">' + T.pick + '</option>';
-  for (var i = 0; i < TYPES.length; i++) {
-    typeOptions += '<option value="' + TYPES[i] + '">' + (isEn ? TYPES_EN[i] : TYPES[i]) + '</option>';
-  }
   var sizeOptions = '<option value="">—</option>';
   for (var j = 0; j < SIZES.length; j++) {
     sizeOptions += '<option value="' + SIZES[j] + '">' + SIZES[j].replace('x', '×') + '</option>';
@@ -156,7 +170,36 @@
   var msg = null;
   var opened = false;
 
+  var categoriesLoaded = false;
+
+  function fillTypes(list) {
+    var sel = wrap.querySelector('#okdaType');
+    if (!sel) return;
+    var html = '<option value="">' + T.pick + '</option>';
+    for (var i = 0; i < list.length; i++) {
+      html += '<option value="' + String(list[i]).replace(/"/g, '&quot;') + '">' + list[i] + '</option>';
+    }
+    sel.innerHTML = html;
+  }
+
+  function loadCategories() {
+    if (categoriesLoaded) return;
+    var local = readCategories(document);
+    if (local.length) { categoriesLoaded = true; fillTypes(local); return; }
+    var home = isEn ? '/en.html' : '/index.html';
+    fetch(home, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var list = readCategories(doc);
+      categoriesLoaded = true;
+      fillTypes(list.length ? list : CATEGORY_FALLBACK);
+    }).catch(function () {
+      categoriesLoaded = true;
+      fillTypes(CATEGORY_FALLBACK);
+    });
+  }
+
   function open() {
+    loadCategories();
     if (!opened) { document.body.appendChild(wrap); opened = true; }
     wrap.classList.add('on');
     setTimeout(function () {
