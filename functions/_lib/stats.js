@@ -78,7 +78,7 @@ export async function collect(env, days) {
   );
 
   const leadsStmt2 = env.DB.prepare(
-    `SELECT id, ts, day, name, phone, carpet_type, size, note, page, region, city, lat, lon
+    `SELECT id, ts, day, name, phone, carpet_type, size, items, note, page, region, city, lat, lon
        FROM leads WHERE day >= ? ORDER BY id DESC LIMIT 500`
   ).bind(since);
 

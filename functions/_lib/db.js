@@ -120,6 +120,9 @@ export async function rateLimit(env, key, max, windowSec) {
 }
 
 export async function ensureSchema(env) {
+  /* Older databases get the multi-piece column; the ALTER is a no-op once it exists. */
+  try { await env.DB.prepare('ALTER TABLE leads ADD COLUMN items TEXT').run(); } catch (e) {}
+
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS visitors (
       vid TEXT PRIMARY KEY,
