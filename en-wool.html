@@ -90,6 +90,21 @@
           <p class="section-kicker">PIECES AVAILABLE · WOOL</p>
           <h2 id="piecesTitle">Available pieces</h2>
           <p class="pieces__note">Selected pieces from our collection, each shown with its size and knot count.</p>
+          <p class="pieces__more">What you see here is only part of the collection. To see more, or a size that is not listed, <a href="https://wa.me/201222663171?text=Hello%20OKDA%2C%20I%20would%20like%20to%20see%20more%20options%20from%20your%20collection." target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
+        </div>
+        <div class="pieces__sort" role="group" aria-label="Sort and filter pieces">
+          <span class="pieces__sort-lab">Sort:</span>
+          <button type="button" class="pieces__sort-btn is-on" data-sort="default">Default</button>
+          <button type="button" class="pieces__sort-btn" data-sort="asc">Price: low to high</button>
+          <button type="button" class="pieces__sort-btn" data-sort="desc">Price: high to low</button>
+          <span class="pieces__filter">
+            <span class="pieces__sort-lab">Price from</span>
+            <input type="number" inputmode="numeric" min="0" step="500" class="pieces__from" aria-label="Lowest price">
+            <span class="pieces__sort-lab">to</span>
+            <input type="number" inputmode="numeric" min="0" step="500" class="pieces__to" aria-label="Highest price">
+            <button type="button" class="pieces__clear-btn">Clear</button>
+          </span>
+          <span class="pieces__count" data-shown="Showing " aria-live="polite"></span>
         </div>
         <div class="pieces__grid">
         <article class="piece-card piece-card--offer">
@@ -247,6 +262,7 @@
   </a>
 
   <script src="script.js"></script>
+  <script src="pieces.js" defer></script>
 
   <script>
   (function () {
