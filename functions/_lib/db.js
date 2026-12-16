@@ -1,15 +1,26 @@
 // Shared constants, small helpers, and the D1 schema bootstrap check.
 export const SIZES = ['80x120', '120x180', '160x240', '2x3', '250x350', '3x4'];
 
-export const TYPES = [
-  'صوف',
-  'صوف على حرير',
-  'حرير',
-  'حرير طبيعي',
-  'خان محمدي أفغاني',
-  'بخارة باكستاني',
-  'مودرن'
+// The site's own collection names, in both languages. The form reads its list
+// from the site's collection grid; this map only lets a lead saved in English
+// show up in Arabic on the dashboard and in the sheet.
+export const CATEGORY_MAP = [
+  { ar: 'سجاد صوف', en: 'Wool Rugs' },
+  { ar: 'سجاد صوف على حرير', en: 'Wool-on-Silk Rugs' },
+  { ar: 'سجاد حرير', en: 'Silk Rugs' },
+  { ar: 'سجاد حرير طبيعي 100%', en: '100% Natural Silk Rugs' },
+  { ar: 'سجاد خان محمدي أفغاني', en: 'Khan Mohammadi Afghani Rugs' },
+  { ar: 'سجاد بخارة باكستاني', en: 'Bukhara Pakistani Rugs' },
+  { ar: 'سجاد مودرن', en: 'Modern Rugs' }
 ];
+
+export function canonicalType(label) {
+  const value = String(label || '').trim();
+  if (!value) return '';
+  const lower = value.toLowerCase();
+  const hit = CATEGORY_MAP.find((c) => c.ar === value || c.en.toLowerCase() === lower);
+  return (hit ? hit.ar : value).slice(0, 40);
+}
 
 export const SIZE_LABELS = {
   '80x120': '80×120',
