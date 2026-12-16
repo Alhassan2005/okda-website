@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /d/
 Disallow: /api/
+Disallow: /internal
 
 Sitemap: https://okda-carpets.pages.dev/sitemap.xml
