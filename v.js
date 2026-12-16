@@ -71,25 +71,25 @@
   var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var T = isEn ? {
     pill: 'Leave your number', title: 'We call you back',
-    intro: 'Your name, mobile number and the type you want, and we call you. Size is optional.',
+    intro: 'Your name, mobile number, type and size, and we call you back.',
     name: 'Name', phone: 'Mobile number', type: 'What you are looking for', size: 'Size',
     note: 'Anything else', send: 'Send',
     ok: 'Got it. We will call you soon.', err: 'Check the number and try again.',
     many: 'Too many tries. Please try again later.', none: 'Not sure',
     req: 'required', opt: 'optional', pick: 'Choose the type',
-    errName: 'Please write your name', errPhone: 'Please write a mobile number (11 digits)', errType: 'Please choose the type you want',
+    errName: 'Please write your name', errPhone: 'Please write a mobile number (11 digits)', errType: 'Please choose the type you want', errSize: 'Please choose the size',
     close: 'Close', wa: 'Or message us on WhatsApp',
     bannerTitle: 'Want us to point you to the nearest showroom?',
     bannerYes: 'Agree', bannerNo: 'No thanks'
   } : {
     pill: 'سيب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
-    intro: 'اكتب اسمك ورقم موبايلك والنوع اللي محتاجه، ونكلمك في أقرب وقت. المقاس اختياري.',
+    intro: 'اكتب اسمك ورقم موبايلك والنوع والمقاس، ونكلمك في أقرب وقت.',
     name: 'الاسم', phone: 'رقم الموبايل', type: 'النوع اللي محتاجه', size: 'المقاس',
     note: 'أي حاجة تحب تقولها', send: 'إرسال',
     ok: 'وصلنا. هنكلمك في أقرب وقت.', err: 'اتأكد من الرقم وجرب تاني.',
     many: 'محاولات كتير. جرب بعد شوية.', none: 'مش متأكد',
     req: 'مطلوب', opt: 'اختياري', pick: 'اختار النوع',
-    errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه',
+    errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه', errSize: 'اختار المقاس',
     close: 'إغلاق', wa: 'أو كلمنا واتساب',
     bannerTitle: 'عايزين نوصلك أسرع وأقرب فرع، تسمح؟',
     bannerYes: 'موافق', bannerNo: 'لا شكرًا'
@@ -174,8 +174,10 @@
     + '.okda-wrap{position:fixed;inset:0;z-index:1400;display:none;align-items:flex-end;justify-content:center;'
     + 'background:rgba(6,10,16,.66);padding:0}'
     + '.okda-wrap.on{display:flex}'
+    + '.okda-lock{overflow:hidden !important;touch-action:none}'
     + '.okda-sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#111a25;border:1px solid rgba(240,227,201,.18);'
     + 'border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));'
+    + '-webkit-overflow-scrolling:touch;overscroll-behavior:contain;'
     + 'font-family:"Cairo",sans-serif;color:#e9e7e0;direction:' + (isEn ? 'ltr' : 'rtl') + '}'
     + '@media(min-width:600px){.okda-wrap{align-items:center}.okda-sheet{border-radius:18px}}'
     + '.okda-sheet h3{font-size:17px;color:#f0e3c9;margin:0 0 4px}'
@@ -238,12 +240,12 @@
     + '<div><label for="okdaType">' + T.type + '<span class="okda-req">' + T.req + '</span></label>'
     + '<select id="okdaType" name="type">' + typeOptions + '</select>'
     + '<div class="okda-field-err" id="okdaErrType">' + T.errType + '</div></div>'
-    + '<div><label for="okdaSize">' + T.size + '<span class="okda-opt">' + T.opt + '</span></label><select id="okdaSize" name="size">' + sizeOptions + '</select></div>'
+    + '<div><label for="okdaSize">' + T.size + '<span class="okda-req">' + T.req + '</span></label><select id="okdaSize" name="size">' + sizeOptions + '</select>'
+    + '<div class="okda-field-err" id="okdaErrSize">' + T.errSize + '</div></div>'
     + '</div>'
     + '<label for="okdaNote">' + T.note + '<span class="okda-opt">' + T.opt + '</span></label><input id="okdaNote" name="note" type="text" maxlength="300">'
     + '<div class="okda-msg" id="okdaMsg"></div>'
-    + '<div class="okda-actions"><button type="submit" class="okda-send">' + T.send + '</button>'
-    + '<button type="button" class="okda-cancel" id="okdaCancel">' + T.close + '</button></div>'
+    + '<div class="okda-actions"><button type="submit" class="okda-send">' + T.send + '</button></div>'
     + '</form>'
     + '<a class="okda-wa" href="https://wa.me/201222663171" target="_blank" rel="noopener">' + T.wa + '</a>'
     + '</div>';
@@ -279,25 +281,73 @@
     });
   }
 
+  var sheet = wrap.querySelector('.okda-sheet');
+  var vv = window.visualViewport;
+
+  /* The form is mandatory: until it is sent, the page underneath is locked -
+     no scrolling and no taps reach the site. */
+  function lockPage(on) {
+    var d = document.documentElement, b = document.body;
+    if (on) {
+      d.classList.add('okda-lock'); b.classList.add('okda-lock');
+      d.style.overflow = 'hidden'; b.style.overflow = 'hidden';
+    } else {
+      d.classList.remove('okda-lock'); b.classList.remove('okda-lock');
+      d.style.overflow = ''; b.style.overflow = '';
+    }
+  }
+  /* Keep the sheet inside the space the phone keyboard leaves free, so the
+     send button stays reachable while typing. */
+  function fitViewport() {
+    if (!wrap.classList.contains('on') || !vv) return;
+    var h = Math.round(vv.height);
+    wrap.style.height = h + 'px';
+    wrap.style.top = Math.round(vv.offsetTop) + 'px';
+    sheet.style.maxHeight = Math.max(240, h - 8) + 'px';
+  }
+  if (vv) {
+    vv.addEventListener('resize', fitViewport);
+    vv.addEventListener('scroll', fitViewport);
+  }
+
   function open() {
     loadCategories();
     if (!opened) { document.body.appendChild(wrap); opened = true; }
     wrap.classList.add('on');
+    lockPage(true);
+    fitViewport();
     setTimeout(function () {
       var f = wrap.querySelector('input[name=name]');
       if (f) f.focus();
+      fitViewport();
     }, 60);
   }
-  function close() {
+  function unlock() {
     wrap.classList.remove('on');
+    wrap.style.height = '';
+    wrap.style.top = '';
+    sheet.style.maxHeight = '';
+    lockPage(false);
     try { localStorage.setItem('okda_lead_off', '1'); } catch (e) {}
     if (deferGeo) { deferGeo = false; geoBoot(); }
   }
 
-  wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-
-  wrap.querySelector('#okdaCancel').addEventListener('click', close);
+  /* There is no way out except sending: Esc, a tap on the backdrop and any tap
+     on the page behind are swallowed. */
+  document.addEventListener('keydown', function (e) {
+    if (!wrap.classList.contains('on')) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (!wrap.classList.contains('on')) return;
+    if (!sheet.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  ['wheel', 'touchmove'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!wrap.classList.contains('on')) return;
+      if (!sheet.contains(e.target)) e.preventDefault();
+    }, { passive: false, capture: true });
+  });
 
   /* First visit: the form comes up on its own. Once it is closed or sent,
      okda_lead_off keeps it away for good. */
@@ -318,7 +368,7 @@
     if (err) err.classList.toggle('on', on);
   }
 
-  ['okdaName', 'okdaPhone', 'okdaType'].forEach(function (id) {
+  ['okdaName', 'okdaPhone', 'okdaType', 'okdaSize'].forEach(function (id) {
     var el = wrap.querySelector('#' + id);
     if (!el) return;
     var errId = 'okdaErr' + id.slice(5);
@@ -327,6 +377,26 @@
     el.addEventListener('change', clear);
   });
 
+
+  ['okdaName', 'okdaPhone', 'okdaType', 'okdaSize', 'okdaNote'].forEach(function (id) {
+    var el = wrap.querySelector('#' + id);
+    if (!el) return;
+    el.addEventListener('focus', function () {
+      setTimeout(function () {
+        fitViewport();
+        try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+      }, 260);
+    });
+  });
+
+  function normPhone(raw) {
+    var d = String(raw || '').replace(/[^\d+]/g, '');
+    if (d.charAt(0) === '+') d = d.slice(1);
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('20') === 0 && d.length >= 12) d = '0' + d.slice(2);
+    if (/^1[0-9]{9}$/.test(d)) d = '0' + d;
+    return d;
+  }
 
   wrap.querySelector('form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -341,27 +411,31 @@
     var sizeEl = wrap.querySelector('#okdaSize');
     var noteEl = wrap.querySelector('#okdaNote');
 
-    var nameVal = (nameEl.value || '').trim();
-    var phoneDigits = (phoneEl.value || '').replace(/\D/g, '');
+    var nameVal = (nameEl.value || '').trim().replace(/\s+/g, ' ');
+    var phoneVal = normPhone(phoneEl.value);
     var typeVal = typeEl.value || '';
+    var sizeVal = sizeEl.value || '';
 
     var badName = nameVal.length < 2;
-    var badPhone = phoneDigits.length < 10 || phoneDigits.length > 15;
+    var badPhone = !/^01[0-9]{9}$/.test(phoneVal);
     var badType = !typeVal;
+    var badSize = !sizeVal;
 
     markError('okdaName', 'okdaErrName', badName);
     markError('okdaPhone', 'okdaErrPhone', badPhone);
     markError('okdaType', 'okdaErrType', badType);
+    markError('okdaSize', 'okdaErrSize', badSize);
 
-    if (badName || badPhone || badType) {
-      var first = badName ? nameEl : (badPhone ? phoneEl : typeEl);
+    if (badName || badPhone || badType || badSize) {
+      var first = badName ? nameEl : (badPhone ? phoneEl : (badType ? typeEl : sizeEl));
       try { first.focus(); first.scrollIntoView({ block: 'center' }); } catch (err) {}
+      fitViewport();
       return;
     }
 
     var body = {
-      vid: vid, page: path, name: nameVal, phone: phoneEl.value,
-      carpet_type: typeVal, size: sizeEl.value, note: noteEl.value
+      vid: vid, page: path, name: nameVal, phone: phoneVal,
+      carpet_type: typeVal, size: sizeVal, note: noteEl.value
     };
     geo = geoStored() || geo;
     if (geo) { body.lat = geo.lat; body.lon = geo.lon; }
@@ -377,7 +451,7 @@
         box.textContent = T.ok;
         form.reset();
         try { localStorage.setItem('okda_lead_off', '1'); } catch (e2) {}
-        setTimeout(close, 2600);
+        setTimeout(unlock, 900);
       } else if (res && (res.error === 'name' || res.error === 'phone' || res.error === 'type')) {
         markError('okda' + res.error.charAt(0).toUpperCase() + res.error.slice(1), 'okdaErr' + res.error.charAt(0).toUpperCase() + res.error.slice(1), true);
       } else {
