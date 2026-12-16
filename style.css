@@ -259,6 +259,23 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 .piece-card__media{position:relative}
 .piece-card__badge{position:absolute;top:10px;inset-inline-end:10px;z-index:2;background:var(--gold);color:#151a20;padding:6px 11px;font-size:10.5px;font-weight:800;letter-spacing:1.2px;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 @media(max-width:640px){.piece-card__badge{top:8px;inset-inline-end:8px;font-size:10px;padding:5px 9px}}
+.pieces__more{margin:12px 0 0;font-size:13px;color:#9aa4b0;line-height:1.9;max-width:70ch}
+.pieces__more a{color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pieces__more a:hover{color:#e2c795}
+.pieces__sort{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 6px}
+.pieces__sort-lab{font-size:12px;color:#8e98a4}
+.pieces__sort-btn{padding:8px 14px;border-radius:999px;border:1px solid rgba(201,170,112,.35);background:none;color:#d8c9a8;font:600 12px Cairo,sans-serif;cursor:pointer;min-height:36px;transition:.25s}
+.pieces__sort-btn:hover{border-color:rgba(201,170,112,.7);color:#f0e3c9}
+.pieces__sort-btn.is-on{background:var(--gold);color:#151a20;border-color:var(--gold);font-weight:800}
+.pieces__filter{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pieces__filter input{width:88px;padding:7px 9px;border-radius:9px;border:1px solid rgba(240,227,201,.2);background:#0b1219;color:var(--text);font:600 12px Cairo,sans-serif;min-height:36px}
+.pieces__filter input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.pieces__clear-btn{padding:7px 12px;border-radius:999px;border:1px solid rgba(240,227,201,.22);background:none;color:#b9c0c8;font:600 12px Cairo,sans-serif;cursor:pointer;min-height:36px}
+.pieces__clear-btn:hover{color:var(--cream);border-color:rgba(201,170,112,.6)}
+.pieces__count{font-size:12px;color:var(--gold);font-weight:700}
+.piece-card[hidden]{display:none}
+@media(max-width:640px){.pieces__sort-btn{padding:8px 12px;font-size:11.5px}.pieces__more{font-size:12.5px}}
+
 .piece-card--offer{border-color:rgba(201,170,112,.5)}
 .piece-card--offer:hover{border-color:rgba(201,170,112,.8)}
 .piece-card__offer{margin:0;color:#d8bd85;font-size:11.5px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:6px}
