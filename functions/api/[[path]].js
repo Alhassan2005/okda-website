@@ -1,6 +1,6 @@
 // Public write endpoints: page-view tracking and the optional lead form.
 import {
-  json, noContent, readJson, clip, cairoDay, deviceOf, isBot, ipHash, rateLimit, ensureSchema, SIZES, TYPES
+  json, noContent, readJson, clip, cairoDay, deviceOf, isBot, ipHash, rateLimit, ensureSchema, SIZES, canonicalType
 } from '../_lib/db.js';
 
 export async function onRequestPost({ request, env, params }) {
@@ -114,8 +114,8 @@ async function lead(request, env) {
   const name = clip(body.name, 80);
   if (name.length < 2) return json({ ok: false, error: 'name' }, 400);
 
-  const type = TYPES.includes(clip(body.carpet_type, 40)) ? clip(body.carpet_type, 40) : '';
-  if (!type) return json({ ok: false, error: 'type' }, 400);
+  const type = canonicalType(clip(body.carpet_type, 40));
+  if (type.length < 2) return json({ ok: false, error: 'type' }, 400);
 
   const size = SIZES.includes(clip(body.size, 20)) ? clip(body.size, 20) : '';
   const note = clip(body.note, 300);
