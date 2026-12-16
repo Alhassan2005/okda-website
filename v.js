@@ -21,11 +21,32 @@
   }
   var vid = store(window.localStorage, 'okda_vid', rid);
   var sid = store(window.sessionStorage, 'okda_sid', rid);
+  var GEO_CHOICE = 'okda_geo_choice';
+  var GEO_POINTS = 'okda_geo_points';
+  function geoStored() {
+    try {
+      var raw = localStorage.getItem(GEO_POINTS);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.lat !== 'number' || typeof o.lon !== 'number') return null;
+      if (o.ts && Date.now() - o.ts > 7 * 86400000) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function geoChoice() {
+    try { return localStorage.getItem(GEO_CHOICE) || ''; } catch (e) { return ''; }
+  }
+  function setGeoChoice(v) {
+    try { localStorage.setItem(GEO_CHOICE, v); } catch (e) {}
+  }
+  var geo = geoStored();
+
   var payload = {
     vid: vid, sid: sid, page: path,
     ref: document.referrer || '',
     lang: navigator.language || ''
   };
+  if (geo) { payload.lat = geo.lat; payload.lon = geo.lon; }
   try {
     fetch('/api/v', {
       method: 'POST', body: JSON.stringify(payload), keepalive: true,
@@ -44,7 +65,9 @@
     many: 'Too many tries. Please try again later.', none: 'Not sure',
     req: 'required', opt: 'optional', pick: 'Choose the type',
     errName: 'Please write your name', errPhone: 'Please write a mobile number (11 digits)', errType: 'Please choose the type you want',
-    close: 'Close', wa: 'Or message us on WhatsApp'
+    close: 'Close', wa: 'Or message us on WhatsApp',
+    bannerTitle: 'Want us to point you to the nearest showroom?',
+    bannerYes: 'Agree', bannerNo: 'No thanks'
   } : {
     pill: 'سيب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
     intro: 'اكتب اسمك ورقم موبايلك والنوع اللي محتاجه، ونكلمك في أقرب وقت. المقاس اختياري.',
@@ -54,8 +77,51 @@
     many: 'محاولات كتير. جرب بعد شوية.', none: 'مش متأكد',
     req: 'مطلوب', opt: 'اختياري', pick: 'اختار النوع',
     errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه',
-    close: 'إغلاق', wa: 'أو كلمنا واتساب'
+    close: 'إغلاق', wa: 'أو كلمنا واتساب',
+    bannerTitle: 'عايزين نوصلك أسرع وأقرب فرع، تسمح؟',
+    bannerYes: 'موافق', bannerNo: 'لا شكرًا'
   };
+  /* ---------- location consent banner ---------- */
+  function askLocation() {
+    if (!navigator.geolocation) return;
+    try { sessionStorage.setItem('okda_geo_asked', '1'); } catch (e) {}
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      geo = { lat: pos.coords.latitude, lon: pos.coords.longitude, ts: Date.now() };
+      try { localStorage.setItem(GEO_POINTS, JSON.stringify(geo)); } catch (e) {}
+    }, function () {
+      /* declined in the browser: the choice stays recorded, and nothing nags */
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+  }
+
+  function showGeoBanner() {
+    var bar = document.createElement('div');
+    bar.className = 'okda-geo';
+    bar.innerHTML = '<b>' + T.bannerTitle + '</b>'
+      + '<div class="okda-geo__acts">'
+      + '<button type="button" class="okda-geo__yes">' + T.bannerYes + '</button>'
+      + '<button type="button" class="okda-geo__no">' + T.bannerNo + '</button>'
+      + '</div>';
+    document.body.appendChild(bar);
+    bar.querySelector('.okda-geo__yes').addEventListener('click', function () {
+      setGeoChoice('yes');
+      bar.parentNode && bar.parentNode.removeChild(bar);
+      askLocation();
+    });
+    bar.querySelector('.okda-geo__no').addEventListener('click', function () {
+      setGeoChoice('no');
+      bar.parentNode && bar.parentNode.removeChild(bar);
+    });
+  }
+
+  var savedChoice = geoChoice();
+  if (!savedChoice) {
+    showGeoBanner();
+  } else if (savedChoice === 'yes' && !geo) {
+    var asked = false;
+    try { asked = sessionStorage.getItem('okda_geo_asked') === '1'; } catch (e) {}
+    if (!asked) askLocation();
+  }
+
   var CATEGORY_FALLBACK = isEn
     ? ['Wool Rugs', 'Wool-on-Silk Rugs', 'Silk Rugs', '100% Natural Silk Rugs', 'Khan Mohammadi Afghani Rugs', 'Bukhara Pakistani Rugs', 'Modern Rugs']
     : ['سجاد صوف', 'سجاد صوف على حرير', 'سجاد حرير', 'سجاد حرير طبيعي 100%', 'سجاد خان محمدي أفغاني', 'سجاد بخارة باكستاني', 'سجاد مودرن'];
@@ -108,6 +174,15 @@
     + '.okda-msg.bad{display:block;background:rgba(199,107,98,.16);border:1px solid rgba(199,107,98,.5);color:#f2c8c3}'
     + '.okda-msg.good{display:block;background:rgba(47,158,107,.16);border:1px solid rgba(47,158,107,.5);color:#bfe8d3}'
     + '.okda-wa{display:block;text-align:center;margin-top:10px;font-size:11px;color:#c9aa70}'
+    + '.okda-geo{position:fixed;z-index:1260;inset-inline:10px;bottom:78px;max-width:460px;margin-inline:auto;'
+    + 'background:#111a25;border:1px solid rgba(201,170,112,.5);border-radius:14px;padding:12px 13px;'
+    + 'box-shadow:0 14px 40px rgba(0,0,0,.5);font-family:Cairo,sans-serif;direction:' + (isEn ? 'ltr' : 'rtl') + '}'
+    + '.okda-geo b{display:block;font-size:13px;line-height:1.7;color:#f0e3c9;margin-bottom:10px}'
+    + '.okda-geo__acts{display:flex;gap:8px}'
+    + '.okda-geo__acts button{flex:1;padding:11px;border-radius:10px;font:700 13px Cairo,sans-serif;cursor:pointer;min-height:44px}'
+    + '.okda-geo__yes{background:#c9aa70;color:#151a20;border:0}'
+    + '.okda-geo__no{background:transparent;color:#c9aa70;border:1px solid rgba(201,170,112,.45);font-weight:600}'
+    + '@media(min-width:600px){.okda-geo{bottom:86px;inset-inline-end:20px;inset-inline-start:auto;max-width:360px}}'
     + '.okda-req{display:inline-block;font-size:9px;color:#c9aa70;border:1px solid rgba(201,170,112,.55);'
     + 'border-radius:6px;padding:1px 5px;margin-inline-start:5px;vertical-align:middle;line-height:1.5}'
     + '.okda-opt{display:inline-block;font-size:9px;color:#8b95a1;margin-inline-start:5px;vertical-align:middle}'
@@ -236,6 +311,7 @@
     el.addEventListener('change', clear);
   });
 
+
   wrap.querySelector('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = this;
@@ -271,6 +347,8 @@
       vid: vid, page: path, name: nameVal, phone: phoneEl.value,
       carpet_type: typeVal, size: sizeEl.value, note: noteEl.value
     };
+    geo = geoStored() || geo;
+    if (geo) { body.lat = geo.lat; body.lon = geo.lon; }
     var btn = form.querySelector('.okda-send');
     btn.disabled = true;
     fetch('/api/lead', {
