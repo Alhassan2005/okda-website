@@ -39,7 +39,7 @@
     pill: 'Leave your number', title: 'We call you back',
     intro: 'Your name, mobile number and the type you want, and we call you. Size is optional.',
     name: 'Name', phone: 'Mobile number', type: 'What you are looking for', size: 'Size',
-    note: 'Anything else', pin: 'Share my exact location', send: 'Send',
+    note: 'Anything else', send: 'Send',
     ok: 'Got it. We will call you soon.', err: 'Check the number and try again.',
     many: 'Too many tries. Please try again later.', none: 'Not sure',
     req: 'required', opt: 'optional', pick: 'Choose the type',
@@ -49,7 +49,7 @@
     pill: 'سيب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
     intro: 'اكتب اسمك ورقم موبايلك والنوع اللي محتاجه، ونكلمك في أقرب وقت. المقاس اختياري.',
     name: 'الاسم', phone: 'رقم الموبايل', type: 'النوع اللي محتاجه', size: 'المقاس',
-    note: 'أي حاجة تحب تقولها', pin: 'ابعت موقعك بالظبط', send: 'إرسال',
+    note: 'أي حاجة تحب تقولها', send: 'إرسال',
     ok: 'وصلنا. هنكلمك في أقرب وقت.', err: 'اتأكد من الرقم وجرب تاني.',
     many: 'محاولات كتير. جرب بعد شوية.', none: 'مش متأكد',
     req: 'مطلوب', opt: 'اختياري', pick: 'اختار النوع',
@@ -99,9 +99,7 @@
     + 'background:#0b1219;color:#e9e7e0;font:15px Cairo,sans-serif}'
     + '.okda-sheet input:focus,.okda-sheet select:focus{outline:2px solid #c9aa70;outline-offset:1px}'
     + '.okda-row{display:flex;gap:8px}.okda-row>div{flex:1;min-width:0}'
-    + '.okda-pin{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:none;border:1px dashed rgba(201,170,112,.5);'
     + 'color:#c9aa70;border-radius:10px;padding:8px 11px;font:600 11px Cairo,sans-serif;cursor:pointer}'
-    + '.okda-pin.ok{border-style:solid;border-color:#2f9e6b;color:#7fd4a8}'
     + '.okda-actions{display:flex;gap:8px;margin-top:14px}'
     + '.okda-send{flex:1;padding:13px;border-radius:12px;border:0;background:#c9aa70;color:#151a20;font:800 14px Cairo,sans-serif;cursor:pointer}'
     + '.okda-cancel{padding:13px 16px;border-radius:12px;border:1px solid rgba(240,227,201,.2);background:none;color:#c9aa70;'
@@ -148,7 +146,6 @@
     + '<div><label for="okdaSize">' + T.size + '<span class="okda-opt">' + T.opt + '</span></label><select id="okdaSize" name="size">' + sizeOptions + '</select></div>'
     + '</div>'
     + '<label for="okdaNote">' + T.note + '<span class="okda-opt">' + T.opt + '</span></label><input id="okdaNote" name="note" type="text" maxlength="300">'
-    + '<button type="button" class="okda-pin" id="okdaPin">' + T.pin + '</button>'
     + '<div class="okda-msg" id="okdaMsg"></div>'
     + '<div class="okda-actions"><button type="submit" class="okda-send">' + T.send + '</button>'
     + '<button type="button" class="okda-cancel" id="okdaCancel">' + T.close + '</button></div>'
@@ -166,7 +163,6 @@
   }
   if (!hidden()) document.body.appendChild(pill);
 
-  var pin = null;
   var msg = null;
   var opened = false;
 
@@ -223,18 +219,6 @@
 
   wrap.querySelector('#okdaCancel').addEventListener('click', close);
 
-  wrap.querySelector('#okdaPin').addEventListener('click', function () {
-    var btn = this;
-    if (!navigator.geolocation) return;
-    btn.textContent = '…';
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      pin = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-      btn.className = 'okda-pin ok';
-      btn.textContent = '✓ ' + T.pin;
-    }, function () {
-      btn.textContent = T.pin;
-    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
-  });
 
   function markError(inputId, errId, on) {
     var input = wrap.querySelector('#' + inputId);
@@ -287,7 +271,6 @@
       vid: vid, page: path, name: nameVal, phone: phoneEl.value,
       carpet_type: typeVal, size: sizeEl.value, note: noteEl.value
     };
-    if (pin) { body.lat = pin.lat; body.lon = pin.lon; }
     var btn = form.querySelector('.okda-send');
     btn.disabled = true;
     fetch('/api/lead', {
