@@ -49,6 +49,11 @@ async function track(request, env) {
   const page = clip(body.page, 200) || '/';
   if (page.startsWith('/d/')) return noContent();
 
+  // Precise coordinates only arrive when the visitor agreed to the banner.
+  const vLat = Number(body.lat);
+  const vLon = Number(body.lon);
+  const hasPin = Number.isFinite(vLat) && Number.isFinite(vLon) && Math.abs(vLat) <= 90 && Math.abs(vLon) <= 180;
+
   const seen = await env.DB.prepare('SELECT 1 AS x FROM views WHERE sid = ? LIMIT 1').bind(sid).first();
   const newSession = seen ? 0 : 1;
 
@@ -68,8 +73,8 @@ async function track(request, env) {
       clip(cf.country, 8),
       clip(cf.region, 80),
       clip(cf.city, 80),
-      typeof cf.latitude === 'number' ? cf.latitude : null,
-      typeof cf.longitude === 'number' ? cf.longitude : null,
+      hasPin ? vLat : (typeof cf.latitude === 'number' ? cf.latitude : null),
+      hasPin ? vLon : (typeof cf.longitude === 'number' ? cf.longitude : null),
       clip(cf.timezone, 60),
       typeof cf.asn === 'number' ? cf.asn : null,
       clip(cf.colo, 12)
