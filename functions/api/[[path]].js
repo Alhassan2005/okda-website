@@ -52,11 +52,6 @@ async function track(request, env) {
   const page = clip(body.page, 200) || '/';
   if (page.startsWith('/d/')) return noContent();
 
-  // Precise coordinates only arrive when the visitor agreed to the banner.
-  const vLat = Number(body.lat);
-  const vLon = Number(body.lon);
-  const hasPin = Number.isFinite(vLat) && Number.isFinite(vLon) && Math.abs(vLat) <= 90 && Math.abs(vLon) <= 180;
-
   const seen = await env.DB.prepare('SELECT 1 AS x FROM views WHERE sid = ? LIMIT 1').bind(sid).first();
   const newSession = seen ? 0 : 1;
 
@@ -74,10 +69,12 @@ async function track(request, env) {
       clip(body.ref, 300),
       deviceOf(ua),
       clip(cf.country, 8),
-      clip(cf.region, 80),
-      clip(cf.city, 80),
-      hasPin ? vLat : (typeof cf.latitude === 'number' ? cf.latitude : null),
-      hasPin ? vLon : (typeof cf.longitude === 'number' ? cf.longitude : null),
+      // No city, region or coordinates are collected any more: the columns stay
+      // for the records that already have them, new rows leave them empty.
+      null,
+      null,
+      null,
+      null,
       clip(cf.timezone, 60),
       typeof cf.asn === 'number' ? cf.asn : null,
       clip(cf.colo, 12)
@@ -149,10 +146,6 @@ async function lead(request, env) {
   const size = items[0].size;
   const itemsJson = JSON.stringify(items);
   const note = clip(body.note, 300);
-  const lat = Number(body.lat);
-  const lon = Number(body.lon);
-  const hasPin = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
-
   const cf = request.cf || {};
   const now = new Date();
 
@@ -171,10 +164,10 @@ async function lead(request, env) {
     clip(body.vid, 64),
     clip(body.page, 200),
     clip(cf.country, 8),
-    clip(cf.region, 80),
-    clip(cf.city, 80),
-    hasPin ? lat : (typeof cf.latitude === 'number' ? cf.latitude : null),
-    hasPin ? lon : (typeof cf.longitude === 'number' ? cf.longitude : null),
+    null,
+    null,
+    null,
+    null,
     hash
   ).run();
 
