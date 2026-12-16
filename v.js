@@ -4,6 +4,13 @@
   var path = location.pathname || '/';
   if (path.indexOf('/d/') === 0 || navigator.webdriver) return;
 
+  /* The owner's own devices: opening the private link once sets this flag, and
+     from then on this browser is never counted and never sees the form. */
+  function isInternal() {
+    try { return localStorage.getItem('okda_internal') === '1'; } catch (e) { return false; }
+  }
+  if (isInternal()) return;
+
   /* ---------- visit counting ---------- */
   function rid() {
     var a = new Uint8Array(16);
@@ -113,14 +120,21 @@
     });
   }
 
-  var savedChoice = geoChoice();
-  if (!savedChoice) {
-    showGeoBanner();
-  } else if (savedChoice === 'yes' && !geo) {
-    var asked = false;
-    try { asked = sessionStorage.getItem('okda_geo_asked') === '1'; } catch (e) {}
-    if (!asked) askLocation();
+  function leadOff() {
+    try { return localStorage.getItem('okda_lead_off') === '1'; } catch (e) { return false; }
   }
+  var deferGeo = !leadOff();
+  function geoBoot() {
+    var savedChoice = geoChoice();
+    if (!savedChoice) {
+      showGeoBanner();
+    } else if (savedChoice === 'yes' && !geo) {
+      var asked = false;
+      try { asked = sessionStorage.getItem('okda_geo_asked') === '1'; } catch (e) {}
+      if (!asked) askLocation();
+    }
+  }
+  if (!deferGeo) geoBoot();
 
   var CATEGORY_FALLBACK = isEn
     ? ['Wool Rugs', 'Wool-on-Silk Rugs', 'Silk Rugs', '100% Natural Silk Rugs', 'Khan Mohammadi Afghani Rugs', 'Bukhara Pakistani Rugs', 'Modern Rugs']
@@ -228,16 +242,6 @@
     + '<a class="okda-wa" href="https://wa.me/201222663171" target="_blank" rel="noopener">' + T.wa + '</a>'
     + '</div>';
 
-  var pill = document.createElement('button');
-  pill.type = 'button';
-  pill.className = 'okda-pill';
-  pill.innerHTML = '<span>' + T.pill + '</span><span class="okda-pill__x" role="button" aria-label="' + T.close + '" tabindex="0">×</span>';
-
-  function hidden() {
-    try { return localStorage.getItem('okda_lead_off') === '1'; } catch (e) { return false; }
-  }
-  if (!hidden()) document.body.appendChild(pill);
-
   var msg = null;
   var opened = false;
 
@@ -278,21 +282,27 @@
       if (f) f.focus();
     }, 60);
   }
-  function close() { wrap.classList.remove('on'); }
-
-  pill.addEventListener('click', function (e) {
-    if (e.target && e.target.className === 'okda-pill__x') {
-      try { localStorage.setItem('okda_lead_off', '1'); } catch (err) {}
-      pill.remove();
-      return;
-    }
-    open();
-  });
+  function close() {
+    wrap.classList.remove('on');
+    try { localStorage.setItem('okda_lead_off', '1'); } catch (e) {}
+    if (deferGeo) { deferGeo = false; geoBoot(); }
+  }
 
   wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
   wrap.querySelector('#okdaCancel').addEventListener('click', close);
+
+  /* First visit: the form comes up on its own. Once it is closed or sent,
+     okda_lead_off keeps it away for good. */
+  if (!leadOff()) {
+    var start = function () { setTimeout(open, 700); };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  }
 
 
   function markError(inputId, errId, on) {
@@ -361,7 +371,6 @@
         box.textContent = T.ok;
         form.reset();
         try { localStorage.setItem('okda_lead_off', '1'); } catch (e2) {}
-        if (pill.parentNode) pill.remove();
         setTimeout(close, 2600);
       } else if (res && (res.error === 'name' || res.error === 'phone' || res.error === 'type')) {
         markError('okda' + res.error.charAt(0).toUpperCase() + res.error.slice(1), 'okdaErr' + res.error.charAt(0).toUpperCase() + res.error.slice(1), true);
