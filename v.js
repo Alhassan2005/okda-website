@@ -37,19 +37,23 @@
   var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var T = isEn ? {
     pill: 'Leave your number', title: 'We call you back',
-    intro: 'Optional. Leave your number and we will call you about the piece you want. The site works exactly the same without it.',
-    name: 'Name (optional)', phone: 'Mobile number', type: 'What you are looking for', size: 'Size',
-    note: 'Anything else (optional)', pin: 'Share my exact location', send: 'Send',
+    intro: 'Your name, mobile number and the type you want, and we call you. Size is optional.',
+    name: 'Name', phone: 'Mobile number', type: 'What you are looking for', size: 'Size',
+    note: 'Anything else', pin: 'Share my exact location', send: 'Send',
     ok: 'Got it. We will call you soon.', err: 'Check the number and try again.',
     many: 'Too many tries. Please try again later.', none: 'Not sure',
+    req: 'required', opt: 'optional', pick: 'Choose the type',
+    errName: 'Please write your name', errPhone: 'Please write a mobile number (11 digits)', errType: 'Please choose the type you want',
     close: 'Close', wa: 'Or message us on WhatsApp'
   } : {
     pill: 'سيب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
-    intro: 'اختياري خالص. سيب رقمك ونكلمك على القطعة اللي محتاجها. الموقع شغال زي ما هو لو مش عايز تسجل.',
-    name: 'الاسم (اختياري)', phone: 'رقم الموبايل', type: 'محتاج نوع إيه', size: 'المقاس',
-    note: 'أي حاجة تحب تقولها (اختياري)', pin: 'ابعت موقعك بالظبط', send: 'إرسال',
+    intro: 'اكتب اسمك ورقم موبايلك والنوع اللي محتاجه، ونكلمك في أقرب وقت. المقاس اختياري.',
+    name: 'الاسم', phone: 'رقم الموبايل', type: 'النوع اللي محتاجه', size: 'المقاس',
+    note: 'أي حاجة تحب تقولها', pin: 'ابعت موقعك بالظبط', send: 'إرسال',
     ok: 'وصلنا. هنكلمك في أقرب وقت.', err: 'اتأكد من الرقم وجرب تاني.',
     many: 'محاولات كتير. جرب بعد شوية.', none: 'مش متأكد',
+    req: 'مطلوب', opt: 'اختياري', pick: 'اختار النوع',
+    errName: 'اكتب اسمك', errPhone: 'اكتب رقم موبايل صح (11 رقم)', errType: 'اختار النوع اللي محتاجه',
     close: 'إغلاق', wa: 'أو كلمنا واتساب'
   };
   var TYPES = ['صوف', 'صوف على حرير', 'حرير', 'حرير طبيعي', 'خان محمدي أفغاني', 'بخارة باكستاني', 'مودرن'];
@@ -88,17 +92,22 @@
     + '.okda-msg{font-size:12px;padding:10px 12px;border-radius:10px;margin-top:10px;display:none}'
     + '.okda-msg.bad{display:block;background:rgba(199,107,98,.16);border:1px solid rgba(199,107,98,.5);color:#f2c8c3}'
     + '.okda-msg.good{display:block;background:rgba(47,158,107,.16);border:1px solid rgba(47,158,107,.5);color:#bfe8d3}'
-    + '.okda-wa{display:block;text-align:center;margin-top:10px;font-size:11px;color:#c9aa70}';
+    + '.okda-wa{display:block;text-align:center;margin-top:10px;font-size:11px;color:#c9aa70}'
+    + '.okda-req{display:inline-block;font-size:9px;color:#c9aa70;border:1px solid rgba(201,170,112,.55);'
+    + 'border-radius:6px;padding:1px 5px;margin-inline-start:5px;vertical-align:middle;line-height:1.5}'
+    + '.okda-opt{display:inline-block;font-size:9px;color:#8b95a1;margin-inline-start:5px;vertical-align:middle}'
+    + '.okda-field-err{display:none;color:#f2c8c3;font-size:11px;margin-top:4px}'
+    + '.okda-field-err.on{display:block}'
+    + '.okda-bad{border-color:#c76b62 !important}';
 
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
 
-  var typeOptions = '<option value="">—</option>';
+  var typeOptions = '<option value="">' + T.pick + '</option>';
   for (var i = 0; i < TYPES.length; i++) {
     typeOptions += '<option value="' + TYPES[i] + '">' + (isEn ? TYPES_EN[i] : TYPES[i]) + '</option>';
   }
-  typeOptions += '<option value="مش متأكد">' + T.none + '</option>';
   var sizeOptions = '<option value="">—</option>';
   for (var j = 0; j < SIZES.length; j++) {
     sizeOptions += '<option value="' + SIZES[j] + '">' + SIZES[j].replace('x', '×') + '</option>';
@@ -110,15 +119,21 @@
     + '<div class="okda-sheet" role="dialog" aria-modal="true" aria-label="' + T.title + '">'
     + '<h3>' + T.title + '</h3><p class="m">' + T.intro + '</p>'
     + '<form novalidate>'
-    + '<label for="okdaName">' + T.name + '</label><input id="okdaName" name="name" type="text" autocomplete="name" maxlength="80">'
+    + '<label for="okdaName">' + T.name + '<span class="okda-req">' + T.req + '</span></label>'
+    + '<input id="okdaName" name="name" type="text" autocomplete="name" maxlength="80">'
+    + '<div class="okda-field-err" id="okdaErrName">' + T.errName + '</div>'
     + '<div class="okda-row">'
-    + '<div><label for="okdaPhone">' + T.phone + '</label><input id="okdaPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></div>'
+    + '<div><label for="okdaPhone">' + T.phone + '<span class="okda-req">' + T.req + '</span></label>'
+    + '<input id="okdaPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">'
+    + '<div class="okda-field-err" id="okdaErrPhone">' + T.errPhone + '</div></div>'
     + '</div>'
     + '<div class="okda-row">'
-    + '<div><label for="okdaType">' + T.type + '</label><select id="okdaType" name="type">' + typeOptions + '</select></div>'
-    + '<div><label for="okdaSize">' + T.size + '</label><select id="okdaSize" name="size">' + sizeOptions + '</select></div>'
+    + '<div><label for="okdaType">' + T.type + '<span class="okda-req">' + T.req + '</span></label>'
+    + '<select id="okdaType" name="type">' + typeOptions + '</select>'
+    + '<div class="okda-field-err" id="okdaErrType">' + T.errType + '</div></div>'
+    + '<div><label for="okdaSize">' + T.size + '<span class="okda-opt">' + T.opt + '</span></label><select id="okdaSize" name="size">' + sizeOptions + '</select></div>'
     + '</div>'
-    + '<label for="okdaNote">' + T.note + '</label><input id="okdaNote" name="note" type="text" maxlength="300">'
+    + '<label for="okdaNote">' + T.note + '<span class="okda-opt">' + T.opt + '</span></label><input id="okdaNote" name="note" type="text" maxlength="300">'
     + '<button type="button" class="okda-pin" id="okdaPin">' + T.pin + '</button>'
     + '<div class="okda-msg" id="okdaMsg"></div>'
     + '<div class="okda-actions"><button type="submit" class="okda-send">' + T.send + '</button>'
@@ -178,19 +193,56 @@
     }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
   });
 
+  function markError(inputId, errId, on) {
+    var input = wrap.querySelector('#' + inputId);
+    var err = wrap.querySelector('#' + errId);
+    if (input) input.classList.toggle('okda-bad', on);
+    if (err) err.classList.toggle('on', on);
+  }
+
+  ['okdaName', 'okdaPhone', 'okdaType'].forEach(function (id) {
+    var el = wrap.querySelector('#' + id);
+    if (!el) return;
+    var errId = 'okdaErr' + id.slice(5);
+    var clear = function () { markError(id, errId, false); };
+    el.addEventListener('input', clear);
+    el.addEventListener('change', clear);
+  });
+
   wrap.querySelector('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = this;
     var box = wrap.querySelector('#okdaMsg');
-    var phone = (form.phone.value || '').replace(/[^\d+]/g, '');
-    if (phone.replace(/\D/g, '').length < 10) {
-      box.className = 'okda-msg bad';
-      box.textContent = T.err;
+    box.className = 'okda-msg';
+    box.textContent = '';
+
+    var nameEl = wrap.querySelector('#okdaName');
+    var phoneEl = wrap.querySelector('#okdaPhone');
+    var typeEl = wrap.querySelector('#okdaType');
+    var sizeEl = wrap.querySelector('#okdaSize');
+    var noteEl = wrap.querySelector('#okdaNote');
+
+    var nameVal = (nameEl.value || '').trim();
+    var phoneDigits = (phoneEl.value || '').replace(/\D/g, '');
+    var typeVal = typeEl.value || '';
+
+    var badName = nameVal.length < 2;
+    var badPhone = phoneDigits.length < 10 || phoneDigits.length > 15;
+    var badType = !typeVal;
+
+    markError('okdaName', 'okdaErrName', badName);
+    markError('okdaPhone', 'okdaErrPhone', badPhone);
+    markError('okdaType', 'okdaErrType', badType);
+
+    if (badName || badPhone || badType) {
+      var first = badName ? nameEl : (badPhone ? phoneEl : typeEl);
+      try { first.focus(); first.scrollIntoView({ block: 'center' }); } catch (err) {}
       return;
     }
+
     var body = {
-      vid: vid, page: path, name: form.name.value, phone: form.phone.value,
-      carpet_type: form.type.value, size: form.size.value, note: form.note.value
+      vid: vid, page: path, name: nameVal, phone: phoneEl.value,
+      carpet_type: typeVal, size: sizeEl.value, note: noteEl.value
     };
     if (pin) { body.lat = pin.lat; body.lon = pin.lon; }
     var btn = form.querySelector('.okda-send');
@@ -207,6 +259,8 @@
         try { localStorage.setItem('okda_lead_off', '1'); } catch (e2) {}
         if (pill.parentNode) pill.remove();
         setTimeout(close, 2600);
+      } else if (res && (res.error === 'name' || res.error === 'phone' || res.error === 'type')) {
+        markError('okda' + res.error.charAt(0).toUpperCase() + res.error.slice(1), 'okdaErr' + res.error.charAt(0).toUpperCase() + res.error.slice(1), true);
       } else {
         box.className = 'okda-msg bad';
         box.textContent = (res && res.error === 'too_many') ? T.many : T.err;
