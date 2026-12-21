@@ -300,3 +300,16 @@ padding:5px 11px;font-size:11px;letter-spacing:1px;color:#e7dcc5;text-decoration
 }
 
 .product-image-viewer__caption{direction:ltr;unicode-bidi:isolate}
+
+
+/* FAQ (SEO block) */
+.faq-section{background:#101722;border-top:1px solid rgba(240,227,201,.1)}
+.faq-list{max-width:840px;margin:38px auto 0;display:flex;flex-direction:column;gap:10px}
+.faq-item{border:1px solid rgba(240,227,201,.15);background:rgba(255,255,255,.025);padding:16px 20px;transition:border-color .3s,background .3s}
+.faq-item[open]{border-color:rgba(201,170,112,.55);background:rgba(201,170,112,.05)}
+.faq-item summary{cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:#f2e7d4;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";color:var(--gold);font:20px "Playfair Display",serif;line-height:1;transition:transform .25s}
+.faq-item[open] summary:after{transform:rotate(45deg)}
+.faq-item p{margin-top:10px;color:#aeb8c2;font-size:13px;line-height:2}
+@media(max-width:560px){.faq-item{padding:13px 15px}.faq-item summary{font-size:13px}.faq-item p{font-size:12px}}
