@@ -93,6 +93,12 @@
     if (!s) return 0;
     return Math.round((1 - (1 - Number(s.percent) / 100) * (1 - FIRST_TIME)) * 100);
   }
+  function breakdown(s) {
+    var total = totalPercent();
+    return isEn
+      ? ('Wheel ' + s.percent + '% + 10% first-time = ' + total + '% off the original price')
+      : ('خصم ' + s.percent + '٪ من العجلة + 10٪ أول مرة = ' + total + '٪ من السعر الأصلي');
+  }
   function num(text) {
     var m = String(text || '').replace(/[^\d.,]/g, '').match(/[\d.,]+/);
     if (!m) return 0;
@@ -274,7 +280,7 @@
     var s = read();
     if (!s || !s.code) return;
     modal.querySelector('[data-code]').textContent = s.code;
-    modal.querySelector('[data-pct]').textContent = 'خصم ' + totalPercent() + '٪ (' + T.wheelLabel + ' ' + s.percent + '٪ + ' + T.firstTime + ' ١٠٪)';
+    modal.querySelector('[data-pct]').textContent = breakdown(s);
     modal.querySelector('[data-exp]').textContent = T.expires + ' ' + (s.expires || '');
     var msg = encodeURIComponent((isEn ? 'Hello OKDA, my discount code: ' : 'مرحبًا عُقدة، كود الخصم بتاعي: ') + s.code + ' (' + totalPercent() + '%)');
     modal.querySelector('[data-wa]').href = 'https://wa.me/201222663171?text=' + msg;
@@ -333,7 +339,7 @@
     var el = document.createElement('div');
     el.className = 'okda-offer-bar';
     var msg = encodeURIComponent((isEn ? 'Hello OKDA, my discount code: ' : 'مرحبًا عُقدة، كود الخصم بتاعي: ') + s.code + ' (' + total + '%)');
-    el.innerHTML = '<span>' + total + '٪ ' + T.bar + ' · <b dir="ltr">' + s.code + '</b> · ' + T.expires + ' ' + (s.expires || '') + '</span>'
+    el.innerHTML = '<span>' + breakdown(s) + ' · <b dir="ltr">' + s.code + '</b> · ' + T.expires + ' ' + (s.expires || '') + '</span>'
       + '<a href="https://wa.me/201222663171?text=' + msg + '" target="_blank" rel="noopener">' + T.sendBar + '</a>';
     document.body.insertBefore(el, document.body.firstChild);
   }
