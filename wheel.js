@@ -38,7 +38,7 @@
   }
 
   function areaOf(card) {
-    var dd = card.querySelector('.piece-card__specs dd');
+    var dd = card.querySelector('.piece-card__specs dd') || card.querySelector('dd');
     if (!dd) return 0;
     var nums = (dd.textContent || '').match(/\d+(?:\.\d+)?/g);
     if (!nums || nums.length < 2) return 0;
@@ -303,7 +303,7 @@
       if (!now || now.hasAttribute('data-okda')) return;
       var original = num(now.textContent);
       if (!original) return;
-      var card = p.closest('.piece-card');
+      var card = p.closest('.piece-card') || p.closest('article');
       var floorTotal = floorPerM2 && card ? floorPerM2 * areaOf(card) : 0;
       var price = finalPrice(original, floorTotal);
       var off = Math.round((1 - price / original) * 100);
