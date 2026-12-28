@@ -450,3 +450,12 @@ p,.b-text{color:#cfc5b4}
 .okda-pill *, .okda-pill svg, .okda-pill i { color:#111723 !important; fill:#111723 !important; }
 .okda-wheel-modal { background:rgba(17,23,35,.88) !important; }
 .okda-wheel-modal .b-modal__card, .okda-wheel-modal > div { background:#1a2130 !important; border:1px solid rgba(228,216,192,.18) !important; }
+
+/* v4 — hero type must sit inside its column */
+.b-hero{grid-template-columns:1.02fr 1fr !important;gap:56px !important;align-items:center !important;}
+.b-hero__copy{max-width:none !important;width:100% !important;}
+.b-hero .b-h1, .b-hero h1{font-size:clamp(38px,5.4vw,84px) !important;line-height:1.08 !important;letter-spacing:-.015em !important;overflow-wrap:normal !important;}
+@media (max-width:900px){
+  .b-hero{grid-template-columns:1fr !important;gap:28px !important;}
+  .b-hero .b-h1, .b-hero h1{font-size:clamp(34px,9.2vw,52px) !important;}
+}
