@@ -66,11 +66,11 @@
     wheelLabel: 'wheel', firstTime: 'first-time', off: 'off'
   } : {
     spin: 'لف', spinning: 'بتلف…', again: 'لف تاني', yourCode: 'كودك جاهز',
-    title: 'عجلة عُقدة', intro: 'كل النتايج خصومات على أي سجادة في الموقع. سيب رقمك، وهنجهزلك الكود — بيتستخدم مرة واحدة.',
+    title: 'عجلة عُقدة', intro: 'كل النتايج خصومات على أي سجادة في الموقع. اكتب رقمك، وهنجهزلك الكود — بيتستخدم مرة واحدة.',
     claimTitle: 'خصمك جاهز', claimIntro: 'سيب رقم موبايلك، وهنجهزلك الكود حالًا. بيتستخدم مرة واحدة على أي سجادة.',
     phone: 'رقم الموبايل', name: 'الاسم (اختياري)', send: 'استلم الكود',
     errPhone: 'رقم الموبايل بالشكل ده: 01012345678',
-    codeTitle: 'الكود جاهز', codeIntro: 'أسعار الموقع بقت بالخصم بتاعك. ابعته لنا على واتساب، وهنأكدلك القطعة.',
+    codeTitle: 'الكود جاهز', codeIntro: 'أسعار الموقع بقت بخصمك. ابعته لنا على واتساب، وهنأكدلك القطعة.',
     expires: 'صالح لحد', wa: 'ابعت الكود على واتساب', copy: 'نسخ', copied: 'اتنسخ',
     fine: 'خصم العجلة بيتحسب على السعر الأصلي، وبعده ١٠٪ «أول مرة». الكود بيتستخدم مرة واحدة.',
     many: 'محاولات كتيرة. جرّب بعد شوية.', fail: 'حصلت مشكلة. جرّب تاني.',
@@ -282,7 +282,7 @@
     modal.querySelector('[data-code]').textContent = s.code;
     modal.querySelector('[data-pct]').textContent = breakdown(s);
     modal.querySelector('[data-exp]').textContent = T.expires + ' ' + (s.expires || '');
-    var msg = encodeURIComponent((isEn ? 'Hello OKDA, my discount code: ' : 'مرحبًا عُقدة، كود الخصم بتاعي: ') + s.code + ' (' + totalPercent() + '%)');
+    var msg = encodeURIComponent((isEn ? 'Hello OKDA, my discount code: ' : 'مرحبًا عُقدة، كود خصمي: ') + s.code + ' (' + totalPercent() + '%)');
     modal.querySelector('[data-wa]').href = 'https://wa.me/201222663171?text=' + msg;
     if (sectionBtn) sectionBtn.innerHTML = T.yourCode;
   }
@@ -338,7 +338,7 @@
     if (document.querySelector('.okda-offer-bar')) return;
     var el = document.createElement('div');
     el.className = 'okda-offer-bar';
-    var msg = encodeURIComponent((isEn ? 'Hello OKDA, my discount code: ' : 'مرحبًا عُقدة، كود الخصم بتاعي: ') + s.code + ' (' + total + '%)');
+    var msg = encodeURIComponent((isEn ? 'Hello OKDA, my discount code: ' : 'مرحبًا عُقدة، كود خصمي: ') + s.code + ' (' + total + '%)');
     el.innerHTML = '<span>' + breakdown(s) + ' · <b dir="ltr">' + s.code + '</b> · ' + T.expires + ' ' + (s.expires || '') + '</span>'
       + '<a href="https://wa.me/201222663171?text=' + msg + '" target="_blank" rel="noopener">' + T.sendBar + '</a>';
     document.body.insertBefore(el, document.body.firstChild);
