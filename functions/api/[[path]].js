@@ -3,6 +3,7 @@ import {
   json, noContent, readJson, clip, cairoDay, deviceOf, isBot, ipHash, rateLimit, ensureSchema,
   SIZES, canonicalType, SESSION_IDLE_MIN
 } from '../_lib/db.js';
+import { pickPercent, randomNonce, makeCode, expiryDate, SPIN_TTL_MIN, VALID_DAYS } from '../_lib/wheel.js';
 
 export async function onRequestPost({ request, env, params }) {
   const route = (params.path || []).join('/');
@@ -11,7 +12,10 @@ export async function onRequestPost({ request, env, params }) {
     if (route === 'admin/purge') return await adminPurge(request, env);
     if (route === 'v') return await track(request, env);
     if (route === 'lead') return await lead(request, env);
+    if (route === 'wheel/spin') return await wheelSpin(request, env);
+    if (route === 'wheel/claim') return await wheelClaim(request, env);
   } catch (e) {
+    console.error('api error', e && e.message);
     return noContent();
   }
   return noContent(404);
@@ -179,6 +183,82 @@ async function lead(request, env) {
   ).run();
 
   return json({ ok: true });
+}
+
+/* ---------- عجلة الخصم ---------- */
+
+let wheelReady = false;
+
+async function wheelSpin(request, env) {
+  if (!wheelReady) { await ensureSchema(env); wheelReady = true; }
+  const ua = request.headers.get('user-agent') || '';
+  if (isBot(ua)) return json({ ok: false, error: 'bad_request' }, 400);
+
+  const hash = await ipHash(request, env);
+  if (!(await rateLimit(env, `ws:${hash}`, 20, 3600))) return json({ ok: false, error: 'too_many' }, 429);
+
+  const body = (await readJson(request)) || {};
+  const cf = request.cf || {};
+  const now = new Date();
+  const percent = pickPercent();
+  const nonce = randomNonce();
+
+  await env.DB.prepare(
+    `INSERT INTO wheel (nonce, percent, ts, day, vid, region, city, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(nonce, percent, now.toISOString(), cairoDay(now), clip(body.vid, 64), clip(cf.region, 80), clip(cf.city, 80), hash).run();
+
+  return json({ ok: true, percent, nonce });
+}
+
+async function wheelClaim(request, env) {
+  if (!wheelReady) { await ensureSchema(env); wheelReady = true; }
+  const ua = request.headers.get('user-agent') || '';
+  if (isBot(ua)) return json({ ok: false, error: 'bad_request' }, 400);
+
+  const hash = await ipHash(request, env);
+  if (!(await rateLimit(env, `wc:${hash}`, 10, 3600))) return json({ ok: false, error: 'too_many' }, 429);
+
+  const body = await readJson(request);
+  if (!body) return json({ ok: false, error: 'bad_request' }, 400);
+
+  const phone = normalizePhone(body.phone);
+  if (!phone) return json({ ok: false, error: 'phone' }, 400);
+
+  const now = new Date();
+
+  /* رقم واحد = كود واحد. لو سحب تاني بنفس الرقم ولسه في المدة، بنرجّعهوله
+     بدل ما نبعتله كود جديد؛ عشان مايبقاش معاه عشر أكواد ويفتكر إنهم بيتجمعوا. */
+  const existing = await env.DB.prepare(
+    `SELECT code, percent, expires_at, claimed_ts FROM wheel WHERE phone = ? AND code IS NOT NULL ORDER BY id DESC LIMIT 1`
+  ).bind(phone).first();
+  if (existing && existing.code && existing.claimed_ts) {
+    const ageDays = (now.getTime() - Date.parse(existing.claimed_ts)) / 86400000;
+    if (ageDays >= 0 && ageDays < VALID_DAYS) {
+      return json({ ok: true, code: existing.code, percent: existing.percent, expires: existing.expires_at, repeat: true });
+    }
+  }
+
+  const nonce = clip(body.nonce, 64);
+  if (!nonce) return json({ ok: false, error: 'expired' }, 400);
+  const row = await env.DB.prepare('SELECT id, percent, ts FROM wheel WHERE nonce = ? AND phone IS NULL').bind(nonce).first();
+  if (!row) return json({ ok: false, error: 'expired' }, 400);
+  const ageMin = (now.getTime() - Date.parse(row.ts)) / 60000;
+  if (!(ageMin >= 0 && ageMin <= SPIN_TTL_MIN)) return json({ ok: false, error: 'expired' }, 400);
+
+  let code = null;
+  for (let i = 0; i < 6; i++) {
+    const candidate = makeCode(row.percent);
+    const clash = await env.DB.prepare('SELECT 1 AS x FROM wheel WHERE code = ?').bind(candidate).first();
+    if (!clash) { code = candidate; break; }
+  }
+  if (!code) return json({ ok: false, error: 'fail' }, 500);
+
+  const expires = expiryDate(VALID_DAYS);
+  await env.DB.prepare(
+    `UPDATE wheel SET phone = ?, name = ?, code = ?, claimed_ts = ?, expires_at = ?, vid = ? WHERE id = ?`
+  ).bind(phone, clip(body.name, 60), code, now.toISOString(), expires, clip(body.vid, 64), row.id).run();
+
+  return json({ ok: true, code, percent: row.percent, expires });
 }
 
 /* ---------- owner-only helpers (keyed by ADMIN_KEY) ---------- */

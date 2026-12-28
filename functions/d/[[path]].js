@@ -1,5 +1,5 @@
 // Private dashboard: /d/<ADMIN_KEY>. Passcode gate, numbers, and the .xlsx export.
-import { json, noContent, cairoDay } from '../_lib/db.js';
+import { json, noContent, cairoDay, ensureSchema } from '../_lib/db.js';
 import {
   hashSecret, checkSecret, signSession, verifySession, readCookie, sessionCookie, clearCookie,
   randomToken, recoveryCode, getSetting, setSetting
@@ -9,6 +9,7 @@ import { gatePage, recoveryPage, appPage } from '../_lib/dashboard.js';
 import { buildXlsx } from '../_lib/xlsx.js';
 
 const COOKIE = 'okda_dash';
+let schemaChecked = false;
 
 function html(body, status = 200, headers = {}) {
   return new Response(body, {
@@ -69,12 +70,14 @@ export async function onRequestGet({ request, env, params }) {
 
   if (rest === 'data') {
     if (!(await authed(request, env, key))) return json({ ok: false }, 401);
+    if (!schemaChecked) { await ensureSchema(env); schemaChecked = true; }
     const data = await collect(env, url.searchParams.get('days'));
     return json({ ok: true, ...data });
   }
 
   if (rest === 'export.xlsx') {
     if (!(await authed(request, env, key))) return html('مش مسموح.', 401);
+    if (!schemaChecked) { await ensureSchema(env); schemaChecked = true; }
     const data = await collect(env, url.searchParams.get('days') || '0');
     return exportXlsx(data, key);
   }
@@ -110,6 +113,17 @@ export async function onRequestPost({ request, env, params }) {
       .bind(`d:${ip}`, nowSec + 900)
       .run();
   };
+
+  if (action === 'wheel_use') {
+    if (!(await authed(request, env, key))) return html('مش مسموح.', 401);
+    const id = Number(form.get('id') || 0);
+    if (id > 0) {
+      await env.DB.prepare('UPDATE wheel SET used_at = ? WHERE id = ? AND used_at IS NULL')
+        .bind(new Date().toISOString(), id)
+        .run();
+    }
+    return html('', 303, { location: base });
+  }
 
   if (action === 'logout') {
     return html('', 303, { location: base, 'set-cookie': clearCookie(COOKIE, cookiePath) });
@@ -209,8 +223,27 @@ function exportXlsx(data, key) {
   visitRows.push(['', '', '', '', '']);
   visitRows.push(['الزيارة بتتقفل بعد ' + (data.sessionIdleMinutes || 30) + ' دقيقة من غير ما الزائر يفتح صفحة', '', '', '', '']);
 
+  const wheelRows = [
+    ['التاريخ', 'الموبايل', 'الاسم', 'نسبة الخصم', 'الكود', 'ينتهي في', 'الحالة', 'المحافظة', 'المدينة']
+  ];
+  for (const w of data.wheel || []) {
+    wheelRows.push([
+      cairoTime(w.ts),
+      w.phone || '',
+      w.name || '',
+      w.percent ? String(w.percent) + '%' : '',
+      w.code || '',
+      w.expires_at || '',
+      w.used_at ? 'اتستخدم' : 'لسه مستخدمش',
+      regionAr(w.region),
+      w.city || ''
+    ]);
+  }
+  if (wheelRows.length === 1) wheelRows.push(['مفيش أكواد خصم في الفترة دي', '', '', '', '', '', '', '', '']);
+
   const bytes = buildXlsx([
     { name: 'العملاء', rows: leadRows, widths: [17, 18, 15, 16, 10, 14, 16, 26, 22, 12, 12] },
+    { name: 'أكواد العجلة', rows: wheelRows, widths: [17, 15, 18, 12, 16, 13, 14, 14, 16] },
     { name: 'الزيارات', rows: visitRows, widths: [16, 18, 10, 14, 14] }
   ]);
 

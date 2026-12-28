@@ -51,7 +51,7 @@ input.f:focus,select.f:focus{outline:2px solid var(--gold);outline-offset:1px}
 .err{background:rgba(199,107,98,.14);border:1px solid rgba(199,107,98,.5);color:#f2c8c3;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:12px}
 .ok{background:rgba(47,158,107,.14);border:1px solid rgba(47,158,107,.5);color:#bfe8d3;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:12px}
 .code{display:block;direction:ltr;text-align:center;font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#0b1219;border:1px dashed var(--gold);border-radius:12px;padding:14px;margin:12px 0;color:var(--gold)}
-.lead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px}.lead--wheel{border-color:rgba(201,170,112,.5)}.lead--wheel .lead-top b{color:var(--gold)}.lead-code{margin-top:5px;font-size:12px;color:var(--text);display:flex;gap:6px;align-items:center}.lead-code b{font:700 14px/1.4 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--cream);direction:ltr;background:#0b1219;border:1px dashed rgba(201,170,112,.55);border-radius:8px;padding:3px 8px}.lead--wheel .fresh{color:#7fd0a6}.lead--wheel .used{color:#c76b62}.lead-acts form{flex:1;margin:0;display:flex}.lead-acts button{flex:1;text-align:center;padding:9px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--gold);font:600 12px Cairo,sans-serif;cursor:pointer}.lead-acts button:hover{background:rgba(201,170,112,.1)}
 .lead-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .lead-top b{font-size:14px;color:var(--cream)}
 .lead-top span{font-size:10px;color:var(--muted);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
@@ -211,6 +211,7 @@ const CLIENT = `
     h += '<div class="kpi"><div class="n">'+n(t.visitors)+'</div><div class="l">زائر مختلف</div></div>';
     h += '<div class="kpi"><div class="n">'+n(t.views)+'</div><div class="l">صفحة اتفتحت</div></div>';
     h += '<div class="kpi"><div class="n">'+n(t.leads)+'</div><div class="l">عميل ساب رقمه</div></div>';
+    h += '<div class="kpi"><div class="n">'+n(t.wheel)+'</div><div class="l">كود خصم اتسحب</div></div>';
     h += '</div>';
     h += '<div class="tiny" style="margin-top:7px">الزيارة بتتحسب للزائر مرة واحدة مهما فتح صفحات، وبتتقفل بعد '
        + n(d.sessionIdleMinutes || 30) + ' دقيقة من غير ما يفتح صفحة. الصفحات ليها رقم لوحدها.</div>';
@@ -260,15 +261,37 @@ const CLIENT = `
     h += bars(d.cities, function(r){return (r.city||'غير معروف')+' — '+regionName(r.region);}, function(r){return r.sessions;}, function(r){return n(r.sessions)+' زيارة · '+n(r.views)+' صفحة';});
     h += '</div>';
 
-    h += '<div class="h">العملاء اللي سابوا رقمهم <small>'+n(d.leads.length)+'</small></div>';
-    if(d.leads.length){
-      d.leads.forEach(function(l){
+    /* الليدز وأكواد العجلة في قايمة واحدة، الأحدث الأول، عشان يعرف مين
+       ساب رقمه ومين خد خصم ومشتراش. */
+    var wheelRows = d.wheel || [];
+    var combined = [];
+    (d.leads || []).forEach(function(l){ combined.push({kind:'lead', ts:l.ts, d:l}); });
+    wheelRows.forEach(function(w){ combined.push({kind:'wheel', ts:w.ts, d:w}); });
+    combined.sort(function(a,b){ return (Date.parse(b.ts)||0) - (Date.parse(a.ts)||0); });
+
+    h += '<div class="h">العملاء وأكواد العجلة <small>'+n(d.leads.length)+' عميل · '+n(wheelRows.length)+' كود</small></div>';
+    if(combined.length){
+      combined.forEach(function(row){
+        var l = row.d;
         var wa = 'https://wa.me/2' + String(l.phone||'').replace(/^0/,'');
+        var where = (l.city? l.city + (l.region? ' · '+regionName(l.region) : '') : regionName(l.region));
+        if (row.kind === 'wheel') {
+          var state = l.used_at
+            ? '<span class="used">اتستخدم '+esc(when(l.used_at))+'</span>'
+            : '<span class="fresh">لسه مستخدمش</span>';
+          var useBtn = l.used_at ? '' : '<form method="POST" action="'+base+'"><input type="hidden" name="action" value="wheel_use"><input type="hidden" name="id" value="'+esc(l.id)+'"><button type="submit">علّمه مستخدم</button></form>';
+          h += '<div class="lead lead--wheel"><div class="lead-top"><b>عجلة الخصم — خصم '+esc(l.percent)+'٪</b><span>'+esc(when(l.ts))+'</span></div>'
+             + '<a class="lead-phone" href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a>'
+             + (l.name ? '<div class="lead-meta">'+esc(l.name)+'</div>' : '')
+             + '<div class="lead-code">الكود: <b>'+esc(l.code)+'</b></div>'
+             + '<div class="lead-meta">'+esc(where)+' · ينتهي '+esc(l.expires_at||'—')+' · '+state+'</div>'
+             + '<div class="lead-acts"><a class="pri" href="'+wa+'" target="_blank" rel="noopener">واتساب</a>'+useBtn+'</div></div>';
+          return;
+        }
         var its = [];
         try { its = JSON.parse(l.items || '[]'); } catch(e) { its = []; }
         if (!Array.isArray(its)) its = [];
         if (!its.length && l.carpet_type) its = [{type: l.carpet_type, size: l.size}];
-        var where = (l.city? l.city + (l.region? ' · '+regionName(l.region) : '') : regionName(l.region));
         var itemsHtml = its.length ? ('<div class="lead-items">' + its.map(function(it){
           return '<div class="lead-item"><b>'+esc(it.type||'')+'</b><span>'+esc(sizeLabel(it.size))+'</span></div>';
         }).join('') + '</div>') : '';
@@ -280,7 +303,7 @@ const CLIENT = `
            + '<div class="lead-acts"><a class="pri" href="'+wa+'" target="_blank" rel="noopener">واتساب</a><a href="tel:'+esc(l.phone)+'">اتصال</a></div></div>';
       });
     } else {
-      h += '<div class="card"><div class="empty">لسه محدش ساب رقمه في الفترة دي.</div></div>';
+      h += '<div class="card"><div class="empty">لسه محدش ساب رقمه ولا اتسحب كود في الفترة دي.</div></div>';
     }
 
     h += '<div class="h">أكتر صفحات اتفتحت <small>عدد فتحات الصفحة</small></div><div class="card">';

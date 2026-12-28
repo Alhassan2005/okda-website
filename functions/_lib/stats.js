@@ -135,6 +135,11 @@ export async function collect(env, days) {
        FROM leads WHERE day >= ? ORDER BY id DESC LIMIT 500`
   ).bind(since);
 
+  const wheelStmt = env.DB.prepare(
+    `SELECT id, ts, day, percent, code, phone, name, expires_at, used_at, region, city
+       FROM wheel WHERE day >= ? AND code IS NOT NULL ORDER BY id DESC LIMIT 300`
+  ).bind(since);
+
   const recentStmt = env.DB.prepare(
     `WITH ${SESS_CTE}
      SELECT v.ts, v.page, v.region, v.city, v.device,
@@ -146,11 +151,11 @@ export async function collect(env, days) {
 
   const [
     totals, visitorRow, leadsCount, daysRows, regionSess, regionViews, citySess,
-    cityViews, pages, devices, referrers, repeat, topVisitors, leads, recent
+    cityViews, pages, devices, referrers, repeat, topVisitors, leads, recent, wheel
   ] = await env.DB.batch([
     totalsStmt, visitorStmt, leadsStmt, daysStmt, regionSessStmt, regionViewsStmt,
     citySessStmt, cityViewsStmt, pagesStmt, devicesStmt, referrersStmt, repeatStmt,
-    topVisitorsStmt, leadsStmt2, recentStmt
+    topVisitorsStmt, leadsStmt2, recentStmt, wheelStmt
   ]);
 
   const total = totals.results?.[0] || { views: 0, sessions: 0, visitors: 0 };
@@ -210,6 +215,7 @@ export async function collect(env, days) {
       sessions: total.sessions || 0,
       visitors: total.visitors || 0,
       leads: leadsCount.results?.[0]?.n || 0,
+      wheel: (wheel.results || []).length,
       newVisitors: vis.new_visitors || 0,
       returningVisitors: vis.returning_visitors || 0,
       repeatVisitors: vis.repeat_visitors || 0,
@@ -229,6 +235,7 @@ export async function collect(env, days) {
     referrers: referrerList,
     topVisitors: topVisitors.results || [],
     leads: leads.results || [],
+    wheel: wheel.results || [],
     recent: recent.results || []
   };
 }

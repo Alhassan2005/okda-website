@@ -112,4 +112,21 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://okda-carpets.pages.dev/products/modern"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-modern"/>
   </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/about.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-about.html"/>
+  </url>
+  <url>
+    <loc>https://okda-carpets.pages.dev/en-about.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://okda-carpets.pages.dev/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://okda-carpets.pages.dev/en-about.html"/>
+  </url>
+  <url><loc>https://okda-carpets.pages.dev/guides/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://okda-carpets.pages.dev/guides/handmade-vs-machine.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://okda-carpets.pages.dev/guides/motifs.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://okda-carpets.pages.dev/guides/size-guide.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://okda-carpets.pages.dev/guides/care.html</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>
