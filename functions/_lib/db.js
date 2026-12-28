@@ -178,6 +178,25 @@ export async function ensureSchema(env) {
       ip_hash TEXT
     )`),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS leads_day ON leads(day)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS wheel (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nonce TEXT UNIQUE,
+      percent INTEGER NOT NULL,
+      code TEXT UNIQUE,
+      phone TEXT,
+      name TEXT,
+      ts TEXT NOT NULL,
+      day TEXT NOT NULL,
+      claimed_ts TEXT,
+      expires_at TEXT,
+      used_at TEXT,
+      vid TEXT,
+      region TEXT,
+      city TEXT,
+      ip_hash TEXT
+    )`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS wheel_phone ON wheel(phone)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS wheel_day ON wheel(day)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)')
   ]);
