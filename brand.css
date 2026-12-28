@@ -14,7 +14,7 @@
   --paper-3:#1d2937;
   --gold:#c9aa70;
   --gold-soft:#d8bd90;
-  --terra:#98462b;
+  --terra:#e0c28c;
   --olive:#414c3c;
   --on-paper:#eae8e1;
   --on-paper-muted:#aab1b8;
@@ -104,14 +104,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.28}
   font:600 13.5px/1 var(--sans);letter-spacing:.3px;cursor:pointer;
   transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease);
 }
-.b-btn:hover{background:var(--terra);border-color:var(--terra);color:#fff;transform:translateY(-1px)}
+.b-btn:hover{background:var(--terra);border-color:var(--terra);color:#171b20;transform:translateY(-1px)}
 .b-btn--ghost{background:none;color:#f4f0e8;border-color:rgba(234,232,225,.28)}
 .b-btn--ghost:hover{background:#eae8e1;color:#101722;border-color:#eae8e1}
 .on-ink .b-btn{background:var(--gold);border-color:var(--gold);color:#1a1512}
 .on-ink .b-btn:hover{background:#eae8e1;border-color:#eae8e1;color:#101722}
 .on-ink .b-btn--ghost{background:none;color:var(--on-ink);border-color:rgba(241,233,218,.3)}
 .on-ink .b-btn--ghost:hover{background:var(--on-ink);color:#f4f0e8}
-.b-link{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var(--terra);border-bottom:1px solid rgba(152,70,43,.35);padding-bottom:4px}
+.b-link{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var(--terra);border-bottom:1px solid rgba(201,170,112,.45);padding-bottom:4px}
 .b-link:hover{border-bottom-color:var(--terra)}
 .on-ink .b-link{color:var(--gold-soft);border-bottom-color:rgba(216,189,144,.4)}
 
@@ -262,7 +262,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.28}
 .b-modal input{width:100%;padding:13px 14px;border:1px solid rgba(234,232,225,.24);background:#101722;color:#f4f0e8;font:15px var(--sans)}
 .b-modal input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .b-modal .b-btn{width:100%;justify-content:center;margin-top:18px}
-.b-modal__err{display:none;margin-top:10px;font-size:12px;color:#a3341f}
+.b-modal__err{display:none;margin-top:10px;font-size:12px;color:#e0c28c}
 .b-modal__err.on{display:block}
 .b-code{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0 6px;padding:20px;border:1px dashed rgba(234,232,225,.3);background:#101722}
 .b-code small{font-size:11px;letter-spacing:1.6px;color:#aab1b8}

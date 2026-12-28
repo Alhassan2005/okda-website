@@ -12,7 +12,7 @@
   'use strict';
 
   var SEGMENTS = [10, 15, 20, 15, 25, 10, 30, 15, 20, 10, 35, 15];
-  var COLORS = ['#241f19', '#bf9c64', '#7a3a24'];
+  var COLORS = ['#1a2430', '#c9aa70', '#8a7f70'];
   var FIRST_TIME = 0.10;
 
   /* أقل سعر بيع للمتر المربع، بيتنفذ clamp على السعر النهائي بعد الخصم
@@ -351,23 +351,23 @@
     + '.okda-wheel-modal .b-modal__card{position:relative;width:100%;max-width:470px;background:#101722;color:#eae8e1;padding:26px;border-radius:4px;max-height:92vh;overflow:auto;font-family:"IBM Plex Sans Arabic",Cairo,sans-serif}'
     + '.okda-wheel-modal h3{font-family:Cairo,serif;font-size:24px;color:#f4f0e8;margin:0 0 6px}'
     + '.okda-wheel-modal p{font-size:13px;line-height:1.9;color:#aab1b8;margin:0 0 12px}'
-    + '.okda-wheel-modal .b-modal__x{position:absolute;top:8px;inset-inline-end:12px;background:none;border:0;font-size:22px;color:#6a6055;cursor:pointer}'
-    + '.okda-wheel-modal label{display:block;font-size:11.5px;color:#6a6055;margin:12px 0 5px}'
+    + '.okda-wheel-modal .b-modal__x{position:absolute;top:8px;inset-inline-end:12px;background:none;border:0;font-size:22px;color:#aab1b8;cursor:pointer}'
+    + '.okda-wheel-modal label{display:block;font-size:11.5px;color:#aab1b8;margin:12px 0 5px}'
     + '.okda-wheel-modal input{width:100%;padding:12px 13px;border:1px solid rgba(234,232,225,.18);background:#1a2430;color:#eae8e1;font:15px "IBM Plex Sans Arabic",Cairo,sans-serif}'
     + '.okda-wheel-modal .b-btn{width:100%;justify-content:center;margin-top:16px;background:#c9aa70;color:#101722;border:0;padding:14px;font:600 13.5px "IBM Plex Sans Arabic",Cairo,sans-serif;cursor:pointer}'
-    + '.okda-wheel-modal .b-modal__err{display:none;margin-top:10px;font-size:12px;color:#e8836f}'
+    + '.okda-wheel-modal .b-modal__err{display:none;margin-top:10px;font-size:12px;color:#e0c28c}'
     + '.okda-wheel-modal .b-modal__err.on{display:block}'
     + '.okda-wheel-modal .b-code{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0;padding:18px;border:1px dashed rgba(34,29,24,.3);background:#fffdf8}'
-    + '.okda-wheel-modal .b-code small{font-size:11px;letter-spacing:1.6px;color:#6a6055}'
+    + '.okda-wheel-modal .b-code small{font-size:11px;letter-spacing:1.6px;color:#aab1b8}'
     + '.okda-wheel-modal .b-code strong{font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;color:#f4f0e8;direction:ltr}'
-    + '.okda-wheel-modal .b-code span{font-size:12px;color:#98462b;font-weight:600}'
+    + '.okda-wheel-modal .b-code span{font-size:12px;color:#c9aa70;font-weight:600}'
     + '.okda-wheel-modal .b-modal__acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
     + '.okda-wheel-modal .b-modal__acts a,.okda-wheel-modal .b-modal__acts button{flex:1;min-width:130px;text-align:center;padding:12px;font:600 12.5px "IBM Plex Sans Arabic",Cairo,sans-serif;border:1px solid rgba(234,232,225,.18);background:none;color:#eae8e1;cursor:pointer;text-decoration:none}'
     + '.okda-wheel-modal .b-modal__acts a.primary{background:#c9aa70;color:#101722;border-color:#c9aa70}'
-    + '.okda-wheel-modal .b-modal__fine{margin-top:10px;font-size:11px;line-height:1.8;color:#6a6055}'
+    + '.okda-wheel-modal .b-modal__fine{margin-top:10px;font-size:11px;line-height:1.8;color:#aab1b8}'
     + '.okda-wheel-modal .b-wheel__dial{width:230px;height:230px;position:relative;border-radius:50%;border:5px solid #241f19;transition:transform 4.6s cubic-bezier(.14,.72,.12,1)}'
     + '.okda-wheel-modal .b-wheel__dial::after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2b241d,#0b1119 70%);border:1px solid rgba(191,156,100,.5)}'
-    + '.okda-wheel-modal .b-wheel__pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-inline:9px solid transparent;border-top:16px solid #98462b}'
+    + '.okda-wheel-modal .b-wheel__pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-inline:9px solid transparent;border-top:16px solid #c9aa70}'
     + '.okda-wheel-modal .b-wheel__hub{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#101722;color:#f4f0e8;display:grid;place-items:center;font:700 10.5px/1.2 "IBM Plex Sans Arabic",Cairo,sans-serif;border:1px solid rgba(191,156,100,.7);cursor:pointer}'
     + '.okda-wheel-modal .b-wheel__label{position:absolute;inset:0;pointer-events:none}'
     + '.okda-wheel-modal .b-wheel__label b{position:absolute;top:12px;left:50%;width:30px;margin-left:-15px;text-align:center;font:700 11px/1 "IBM Plex Sans Arabic",Cairo,sans-serif;color:#fff8ea;text-shadow:0 1px 3px rgba(0,0,0,.55)}'
