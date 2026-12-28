@@ -1,6 +1,11 @@
 // Shared constants, small helpers, and the D1 schema bootstrap check.
 export const SIZES = ['80x120', '120x180', '160x240', '2x3', '250x350', '3x4'];
 
+// A visit stays open while the visitor moves between pages and closes after
+// this many minutes without a page. The dashboard derives visits from the
+// page log with this same rule.
+export const SESSION_IDLE_MIN = 30;
+
 // The site's own collection names, in both languages. The form reads its list
 // from the site's collection grid; this map only lets a lead saved in English
 // show up in Arabic on the dashboard and in the sheet.
@@ -120,9 +125,6 @@ export async function rateLimit(env, key, max, windowSec) {
 }
 
 export async function ensureSchema(env) {
-  /* Older databases get the multi-piece column; the ALTER is a no-op once it exists. */
-  try { await env.DB.prepare('ALTER TABLE leads ADD COLUMN items TEXT').run(); } catch (e) {}
-
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS visitors (
       vid TEXT PRIMARY KEY,
@@ -154,6 +156,7 @@ export async function ensureSchema(env) {
     )`),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS views_day ON views(day)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS views_vid ON views(vid)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS views_vid_ts ON views(vid, ts)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS views_sid ON views(sid)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS views_region ON views(region, city)'),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS leads (
@@ -178,4 +181,8 @@ export async function ensureSchema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)')
   ]);
+
+  /* Older databases get the multi-piece column. This runs after the CREATEs so
+     a brand-new database gets it too; the ALTER is a no-op once it exists. */
+  try { await env.DB.prepare('ALTER TABLE leads ADD COLUMN items TEXT').run(); } catch (e) {}
 }
