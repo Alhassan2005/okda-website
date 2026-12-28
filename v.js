@@ -61,7 +61,7 @@
     items: 'What you are looking for', add: '+ Add another piece', del: 'Remove',
     errItem: 'Choose the type and the size for this piece'
   } : {
-    pill: 'سيب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
+    pill: 'اكتب رقمك ونكلمك', title: 'نكلمك في أقرب وقت',
     intro: 'اكتب اسمك ورقم موبايلك والنوع والمقاس، ونكلمك في أقرب وقت.',
     name: 'الاسم', phone: 'رقم الموبايل', type: 'النوع اللي محتاجه', size: 'المقاس',
     note: 'أي حاجة تحب تقولها', send: 'إرسال',
