@@ -487,3 +487,10 @@ p,.b-text{color:#cfc5b4}
 /* v7 — menu button must read on the solid header */
 .site-header .menu-toggle{display:inline-flex !important;flex-direction:column !important;justify-content:center !important;gap:4px !important;width:40px !important;height:40px !important;border:1px solid rgba(228,216,192,.28) !important;border-radius:0 !important;background:transparent !important;padding:0 9px !important;}
 .site-header .menu-toggle span{display:block !important;width:20px !important;height:1px !important;background:#e4d8c0 !important;opacity:1 !important;}
+
+/* v8 — menu button only on small screens, crisp lines */
+@media (min-width:901px){ .site-header .menu-toggle{display:none !important;} }
+@media (max-width:900px){
+  .site-header .menu-toggle{display:inline-flex !important;}
+  .site-header .menu-toggle span{height:1.5px !important;background:#e4d8c0 !important;}
+}
