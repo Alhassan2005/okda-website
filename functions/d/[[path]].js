@@ -195,16 +195,19 @@ function exportXlsx(data, key) {
   }
   if (leadRows.length === 1) leadRows.push(['مفيش عملاء مسجلين في الفترة دي', '', '', '', '', '', '', '', '', '', '']);
 
+  // الزيارة = جلسة الزائر، والصفحات رقم منفصل (مش كل صفحة زيارة).
   const visitRows = [
-    ['المحافظة', 'المدينة', 'الزيارات', 'الزوار المختلفين', 'صفحات اتفتحت']
+    ['المحافظة', 'المدينة', 'الزيارات (جلسات)', 'الزوار المختلفين', 'الصفحات اللي اتفتحت']
   ];
   for (const c of data.cities) {
-    visitRows.push([regionAr(c.region), c.city || 'غير معروف', c.views || 0, c.visitors || 0, c.views || 0]);
+    visitRows.push([regionAr(c.region), c.city || 'غير معروف', c.sessions || 0, c.visitors || 0, c.views || 0]);
   }
   if (visitRows.length === 1) visitRows.push(['مفيش زيارات في الفترة دي', '', 0, 0, 0]);
   visitRows.push(['', '', '', '', '']);
   visitRows.push(['الإجمالي', '', data.totals.sessions, data.totals.visitors, data.totals.views]);
   visitRows.push(['العملاء اللي سابوا رقمهم', '', data.totals.leads, '', '']);
+  visitRows.push(['', '', '', '', '']);
+  visitRows.push(['الزيارة بتتقفل بعد ' + (data.sessionIdleMinutes || 30) + ' دقيقة من غير ما الزائر يفتح صفحة', '', '', '', '']);
 
   const bytes = buildXlsx([
     { name: 'العملاء', rows: leadRows, widths: [17, 18, 15, 16, 10, 14, 16, 26, 22, 12, 12] },
