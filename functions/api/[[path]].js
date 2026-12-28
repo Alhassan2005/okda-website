@@ -1,6 +1,7 @@
 // Public write endpoints: page-view tracking and the optional lead form.
 import {
-  json, noContent, readJson, clip, cairoDay, deviceOf, isBot, ipHash, rateLimit, ensureSchema, SIZES, canonicalType
+  json, noContent, readJson, clip, cairoDay, deviceOf, isBot, ipHash, rateLimit, ensureSchema,
+  SIZES, canonicalType, SESSION_IDLE_MIN
 } from '../_lib/db.js';
 
 export async function onRequestPost({ request, env, params }) {
@@ -52,8 +53,14 @@ async function track(request, env) {
   const page = clip(body.page, 200) || '/';
   if (page.startsWith('/d/')) return noContent();
 
-  const seen = await env.DB.prepare('SELECT 1 AS x FROM views WHERE sid = ? LIMIT 1').bind(sid).first();
-  const newSession = seen ? 0 : 1;
+  /* One visit per visitor, not per page: the visit that is already open for
+     this visitor continues until SESSION_IDLE_MIN passes without a page. A
+     browser tab closing, a new tab or a shared link all stay inside the same
+     visit, which is what the dashboard reports. */
+  const lastRow = await env.DB.prepare('SELECT MAX(ts) AS last_ts FROM views WHERE vid = ?').bind(vid).first();
+  const lastTs = lastRow && lastRow.last_ts ? Date.parse(lastRow.last_ts) : NaN;
+  const idleMin = isNaN(lastTs) ? Infinity : (now.getTime() - lastTs) / 60000;
+  const newSession = idleMin > SESSION_IDLE_MIN ? 1 : 0;
 
   await env.DB.batch([
     env.DB.prepare(
