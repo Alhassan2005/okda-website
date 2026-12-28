@@ -441,3 +441,12 @@ p,.b-text{color:#cfc5b4}
   .b-h1{font-size:clamp(38px,11vw,56px)}
   .b-section > .b-shell{padding:clamp(56px,12vw,84px) 0}
 }
+
+/* v3 — logo palette sweep: no gold, no green */
+.sale-ribbon, .sale-ribbon span, .sale-ribbon i, .sale-ribbon em { color:#cfc5b4 !important; }
+.wa-float { background:#1a2130 !important; color:#e4d8c0 !important; border:1px solid rgba(228,216,192,.28) !important; box-shadow:none !important; }
+.wa-float svg, .wa-float i { color:#e4d8c0 !important; fill:#e4d8c0 !important; }
+.okda-pill { background:#e4d8c0 !important; color:#111723 !important; border:1px solid #e4d8c0 !important; box-shadow:none !important; }
+.okda-pill *, .okda-pill svg, .okda-pill i { color:#111723 !important; fill:#111723 !important; }
+.okda-wheel-modal { background:rgba(17,23,35,.88) !important; }
+.okda-wheel-modal .b-modal__card, .okda-wheel-modal > div { background:#1a2130 !important; border:1px solid rgba(228,216,192,.18) !important; }
