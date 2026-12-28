@@ -358,3 +358,86 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.28}
   .b-wheel__dial{transition-duration:1ms}
   .b-card:hover,.b-col:hover,.b-guide-card:hover{transform:none}
 }
+
+/* ============================================================
+   v2 — design language pass (logo palette + editorial rhythm)
+   bg #111723 · ivory #e4d8c0 · body #cfc5b4 · panel #1a2130
+   no gold, no orange, no red anywhere
+   ============================================================ */
+:root{
+  --ink:#111723; --ink-2:#151d2b; --ink-3:#1a2130;
+  --paper:#111723; --paper-2:#151d2b; --paper-3:#1a2130;
+  --gold:#e4d8c0; --gold-soft:#efe6d4; --terra:#e4d8c0;
+  --on-paper:#e4d8c0; --on-paper-muted:#cfc5b4;
+  --on-ink:#e4d8c0; --on-ink-muted:#cfc5b4;
+  --hair:rgba(228,216,192,.18);
+  --hair-soft:rgba(228,216,192,.10);
+  --maxw:1788px;
+}
+html{background:#111723}
+body{background:#111723;color:#cfc5b4}
+.b-shell{width:min(92%,var(--maxw))}
+
+/* type: huge contrast, light weight, no tracking */
+.b-h1{font-size:clamp(44px,7.6vw,104px);line-height:1.04;letter-spacing:-1.5px;font-weight:400;color:#e4d8c0}
+.b-h2{font-size:clamp(30px,4.4vw,58px);line-height:1.08;letter-spacing:-.8px;font-weight:400;color:#e4d8c0}
+.b-h3{font-size:clamp(20px,2vw,26px);font-weight:400;color:#e4d8c0}
+.b-lead{font-size:clamp(15px,1.4vw,17px);line-height:1.85;color:#cfc5b4;max-width:46ch}
+p,.b-text{color:#cfc5b4}
+
+/* labels: 12px, wide tracking, ivory */
+.b-eyebrow,.b-kicker,.b-chapter__num,.b-card__num,.b-col__num{
+  font:400 12px/1 var(--sans);letter-spacing:.18em;color:#e4d8c0;text-transform:uppercase
+}
+
+/* rhythm: zero section padding, inner air instead */
+.b-section{padding:0 0;margin:0}
+.b-section > .b-shell{padding:clamp(80px,9vw,140px) 0}
+.b-section + .b-section > .b-shell{border-top:1px solid var(--hair-soft)}
+
+/* hero: full height, image dominant */
+.b-hero{background:#111723;color:#e4d8c0;padding-top:0;min-height:100vh;display:flex;align-items:center}
+.b-hero__grid{grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px);padding:clamp(96px,10vw,150px) 0 clamp(64px,7vw,110px);align-items:center}
+.b-hero__frame{background:#1a2130}
+.b-hero__frame img{height:clamp(420px,58vw,760px)}
+
+/* buttons: outlined, square, 12px */
+.b-btn{background:none;border:1px solid #e4d8c0;color:#e4d8c0;border-radius:0;padding:14px 26px;font:400 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .4s cubic-bezier(.3,1,.3,1),color .4s cubic-bezier(.3,1,.3,1),border-color .4s cubic-bezier(.3,1,.3,1)}
+.b-btn:hover{background:#e4d8c0;border-color:#e4d8c0;color:#111723}
+.b-btn--ghost{background:none;border-color:var(--hair);color:#cfc5b4}
+.b-btn--ghost:hover{background:none;border-color:#e4d8c0;color:#e4d8c0}
+
+/* cards: borderless, portrait media, no shadow */
+.b-card{background:none;border:0;box-shadow:none;transition:none}
+.b-card:hover{transform:none}
+.b-card img,.b-col img{transition:transform .4s cubic-bezier(.3,1,.3,1)}
+.b-card:hover img,.b-col:hover img{transform:scale(1.03)}
+.b-card__media,.b-col__media{background:#1a2130;aspect-ratio:.7;overflow:hidden}
+
+/* services / panels: flat panels, hairline only */
+.b-service{background:#1a2130;border:1px solid var(--hair-soft)}
+
+/* header: absolute over hero, disappears on scroll */
+.site-header{background:transparent;border-bottom:1px solid var(--hair);position:absolute;inset:0 0 auto;z-index:50}
+.site-header.is-scrolled{background:transparent}
+
+/* hairlines everywhere else */
+.b-rule,.b-chapter__line{background:var(--hair)}
+.b-hero__facts,.b-story__fact,.b-hero__ticker{border-color:var(--hair)}
+
+/* one motion curve everywhere */
+*{transition-timing-function:cubic-bezier(.3,1,.3,1) !important}
+
+/* the wheel + modal keep the same palette */
+.okda-wheel-modal .b-modal__card{background:#111723;color:#cfc5b4;border:1px solid var(--hair)}
+.okda-wheel-modal h3{color:#e4d8c0}
+.okda-wheel-modal .b-btn{background:none;border:1px solid #e4d8c0;color:#e4d8c0}
+.okda-offer-bar{background:#0d1219;color:#cfc5b4;border-bottom:1px solid var(--hair)}
+.okda-offer-bar a{background:#e4d8c0;color:#111723}
+
+@media(max-width:860px){
+  .b-hero{min-height:auto}
+  .b-hero__grid{grid-template-columns:1fr;padding-top:clamp(72px,18vw,110px)}
+  .b-h1{font-size:clamp(38px,11vw,56px)}
+  .b-section > .b-shell{padding:clamp(56px,12vw,84px) 0}
+}
