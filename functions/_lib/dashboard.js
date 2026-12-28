@@ -177,6 +177,7 @@ const CLIENT = `
 
   function n(x){ return (x==null?0:x).toLocaleString('en-US'); }
   function pct(a,b){ return b>0 ? Math.round(a*100/b) : 0; }
+  function fmt(x){ return (Math.round(x*10)/10).toLocaleString('en-US'); }
   function when(ts){
     if(!ts) return '';
     var d = new Date(ts);
@@ -194,7 +195,7 @@ const CLIENT = `
     var max = Math.max.apply(null, rows.map(valueFn)) || 1;
     return rows.map(function(r){
       var v = valueFn(r);
-      return '<div class="bar"><div class="lab"><span>'+esc(labelFn(r))+'</span><span>'+(subFn?esc(subFn(r)):'')+'</span></div>'+
+      return '<div class="bar"><div class="lab"><span dir="auto">'+esc(labelFn(r))+'</span><span>'+(subFn?esc(subFn(r)):'')+'</span></div>'+
         '<div class="track"><div class="fill" style="width:'+Math.max(3,Math.round(v*100/max))+'%"></div></div></div>';
     }).join('');
   }
@@ -211,6 +212,8 @@ const CLIENT = `
     h += '<div class="kpi"><div class="n">'+n(t.views)+'</div><div class="l">صفحة اتفتحت</div></div>';
     h += '<div class="kpi"><div class="n">'+n(t.leads)+'</div><div class="l">عميل ساب رقمه</div></div>';
     h += '</div>';
+    h += '<div class="tiny" style="margin-top:7px">الزيارة بتتحسب للزائر مرة واحدة مهما فتح صفحات، وبتتقفل بعد '
+       + n(d.sessionIdleMinutes || 30) + ' دقيقة من غير ما يفتح صفحة. الصفحات ليها رقم لوحدها.</div>';
 
     var tail = PERIOD_TAIL[days] || 'في الفترة دي';
     var line1, line2;
@@ -228,9 +231,15 @@ const CLIENT = `
         ? 'ومن الـ' + n(t.visitors) + ' دول، ' + n(t.repeatVisitors) + ' رجعوا دخلوا تاني ' + tail + '.'
         : 'ومحدش فيهم دخل تاني ' + tail + '.';
     }
+    var perVisit = t.sessions > 0 ? (t.views / t.sessions) : 0;
+    var perPerson = t.visitors > 0 ? (t.sessions / t.visitors) : 0;
+    var ratio = t.visitors > 0
+      ? 'عملوا ' + n(t.sessions) + ' زيارة، يعني ' + fmt(perPerson) + ' زيارة للفرد، و' + fmt(perVisit) + ' صفحة للزيارة.'
+      : '';
     h += '<div class="card" style="margin-top:10px">'
        + '<div class="muted" style="color:#e9e7e0">' + line1 + '</div>'
        + (line2 ? '<div class="muted" style="margin-top:6px">' + line2 + '</div>' : '')
+       + (ratio ? '<div class="muted" style="margin-top:6px">' + ratio + '</div>' : '')
        + '</div>';
 
     h += '<div class="h">كام مرة دخل كل زائر <small>'+periodLabel+'</small></div><div class="card">';
@@ -244,11 +253,11 @@ const CLIENT = `
     h += '</div>';
 
     h += '<div class="h">المحافظات <small>مرتبة بعدد الزيارات</small></div><div class="card">';
-    h += bars(d.regions, function(r){return regionName(r.region);}, function(r){return r.views;}, function(r){return n(r.views)+' زيارة · '+n(r.visitors)+' زائر';});
+    h += bars(d.regions, function(r){return regionName(r.region);}, function(r){return r.sessions;}, function(r){return n(r.sessions)+' زيارة · '+n(r.visitors)+' زائر · '+n(r.views)+' صفحة';});
     h += '</div>';
 
     h += '<div class="h">المدن <small>بالظبط من فين</small></div><div class="card">';
-    h += bars(d.cities, function(r){return (r.city||'غير معروف')+' — '+regionName(r.region);}, function(r){return r.views;}, function(r){return n(r.views)+' زيارة';});
+    h += bars(d.cities, function(r){return (r.city||'غير معروف')+' — '+regionName(r.region);}, function(r){return r.sessions;}, function(r){return n(r.sessions)+' زيارة · '+n(r.views)+' صفحة';});
     h += '</div>';
 
     h += '<div class="h">العملاء اللي سابوا رقمهم <small>'+n(d.leads.length)+'</small></div>';
@@ -274,29 +283,30 @@ const CLIENT = `
       h += '<div class="card"><div class="empty">لسه محدش ساب رقمه في الفترة دي.</div></div>';
     }
 
-    h += '<div class="h">الصفحات الأكتر زيارة</div><div class="card">';
-    h += bars(d.pages, function(r){return r.page||'/';}, function(r){return r.views;}, function(r){return n(r.views);});
+    h += '<div class="h">أكتر صفحات اتفتحت <small>عدد فتحات الصفحة</small></div><div class="card">';
+    h += bars(d.pages, function(r){return r.page||'/';}, function(r){return r.views;}, function(r){return n(r.views)+' فتحة';});
     h += '</div>';
 
-    h += '<div class="h">مصادر الزيارات</div><div class="card">';
-    h += bars(d.referrers, function(r){return r.name;}, function(r){return r.views;}, function(r){return n(r.views);});
+    h += '<div class="h">مصادر الزيارات <small>كل زيارة على مصدرها</small></div><div class="card">';
+    h += bars(d.referrers, function(r){return r.name;}, function(r){return r.visits;}, function(r){return n(r.visits)+' زيارة';});
     h += '</div>';
 
-    h += '<div class="h">الأجهزة</div><div class="card">';
-    h += bars(d.devices, function(r){return deviceName(r.device);}, function(r){return r.views;}, function(r){return n(r.views);});
+    h += '<div class="h">الأجهزة <small>بعدد الصفحات</small></div><div class="card">';
+    h += bars(d.devices, function(r){return deviceName(r.device);}, function(r){return r.views;}, function(r){return n(r.views)+' صفحة';});
     h += '</div>';
 
-    h += '<div class="h">آخر الزيارات</div><div class="card">';
+    h += '<div class="h">آخر الصفحات اللي اتفتحت <small>النقطة الذهبية = بداية زيارة جديدة</small></div><div class="card">';
     if(d.recent.length){
       d.recent.forEach(function(v){
-        h += '<div class="rv"><span class="t">'+esc(when(v.ts))+'</span><span class="p">'+esc(v.page||'/')+'</span><span class="g">'+esc((v.city||'—')+' · '+regionName(v.region))+'</span></div>';
+        var mark = v.new_session ? '<span style="flex:0 0 10px;color:var(--gold)">•</span>' : '<span style="flex:0 0 10px"></span>';
+        h += '<div class="rv">'+mark+'<span class="t">'+esc(when(v.ts))+'</span><span class="p" dir="auto">'+esc(v.page||'/')+'</span><span class="g">'+esc((v.city||'—')+' · '+regionName(v.region))+'</span></div>';
       });
     } else {
       h += '<div class="empty">مفيش زيارات في الفترة دي.</div>';
     }
     h += '</div>';
 
-    h += '<p class="tiny" style="margin:18px 0 8px">المكان بيتحدد من شبكة الإنترنت بتاعة الزائر (المحافظة والمدينة). الموقع مش بيطلب إذن الموقع من المتصفح ومش بيسجل إحداثيات.</p>';
+    h += '<p class="tiny" style="margin:18px 0 8px">الزيارة = دخول واحد للزائر: لو فتح الرئيسية وبعدها نوعين سجاد في نفس الجلسة تتحسب زيارة واحدة، ولو رجع بعد نص ساعة تتحسب زيارة جديدة. الصفحات بتتحسب لوحدها. المكان بيتحدد من شبكة الإنترنت بتاعة الزائر (المحافظة والمدينة). الموقع مش بيطلب إذن الموقع من المتصفح ومش بيسجل إحداثيات.</p>';
 
     el.innerHTML = h;
     exp.href = base + '/export.xlsx?days=' + days;
