@@ -505,3 +505,6 @@ p,.b-text{color:#cfc5b4}
 /* v11 — desktop keeps the header CTA; the floating pill is mobile-only */
 @media (min-width:901px){ .okda-pill{display:none !important;} }
 .b-hero__copy{padding-bottom:0 !important;}
+
+/* v12 — no horizontal scroll anywhere (clip keeps position:sticky working) */
+html, body{overflow-x:clip !important;max-width:100% !important;}
