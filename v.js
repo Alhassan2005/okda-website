@@ -446,3 +446,18 @@
     });
   });
 })();
+
+/* mobile: keep the call-back bar off the first screen */
+(function () {
+  try {
+    if (window.matchMedia('(max-width:900px)').matches) {
+      var pl = document.querySelector('.okda-pill');
+      if (!pl) return;
+      pl.classList.add('pill-away');
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 520) pl.classList.remove('pill-away');
+        else pl.classList.add('pill-away');
+      }, { passive: true });
+    }
+  } catch (e) {}
+})();
