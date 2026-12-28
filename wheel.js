@@ -32,8 +32,8 @@
     var p = location.pathname;
     if (/natural-silk/.test(p) || /wool-on-silk/.test(p)) return null;
     if (/khan/.test(p)) return FLOORS.khan;
-    if (/wool\.html$/.test(p)) return FLOORS.wool;
-    if (/silk/.test(p)) return FLOORS.silk;
+    if (/\/wool(\.html)?$/.test(p)) return FLOORS.wool;
+    if (/\/silk(\.html)?$/.test(p)) return FLOORS.silk;
     return null;
   }
 
