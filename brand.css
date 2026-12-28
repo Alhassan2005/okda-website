@@ -501,3 +501,7 @@ p,.b-text{color:#cfc5b4}
 /* v10 — keep the call-back pill off the hero copy (desktop) */
 .b-hero__copy{padding-bottom:170px !important;}
 @media (max-width:900px){ .b-hero__copy{padding-bottom:0 !important;} }
+
+/* v11 — desktop keeps the header CTA; the floating pill is mobile-only */
+@media (min-width:901px){ .okda-pill{display:none !important;} }
+.b-hero__copy{padding-bottom:0 !important;}
