@@ -494,3 +494,6 @@ p,.b-text{color:#cfc5b4}
   .site-header .menu-toggle{display:inline-flex !important;}
   .site-header .menu-toggle span{height:1.5px !important;background:#e4d8c0 !important;}
 }
+
+/* v9 — hamburger lines via border (survives height:0) */
+.site-header .menu-toggle span{height:0 !important;min-height:0 !important;max-height:0 !important;background:none !important;border:0 !important;border-bottom:2px solid #e4d8c0 !important;width:20px !important;flex:0 0 auto !important;}
