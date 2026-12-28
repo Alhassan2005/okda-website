@@ -100,15 +100,15 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.28}
 /* ---------- buttons ---------- */
 .b-btn{
   display:inline-flex;align-items:center;gap:10px;
-  padding:14px 24px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:14px 24px;border:1px solid var(--gold);background:var(--gold);color:#171b20;
   font:600 13.5px/1 var(--sans);letter-spacing:.3px;cursor:pointer;
   transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease);
 }
 .b-btn:hover{background:var(--terra);border-color:var(--terra);color:#fff;transform:translateY(-1px)}
 .b-btn--ghost{background:none;color:#f4f0e8;border-color:rgba(234,232,225,.28)}
-.b-btn--ghost:hover{background:var(--ink);color:var(--paper);border-color:#f4f0e8}
+.b-btn--ghost:hover{background:#eae8e1;color:#101722;border-color:#eae8e1}
 .on-ink .b-btn{background:var(--gold);border-color:var(--gold);color:#1a1512}
-.on-ink .b-btn:hover{background:#101722;border-color:var(--paper)}
+.on-ink .b-btn:hover{background:#eae8e1;border-color:#eae8e1;color:#101722}
 .on-ink .b-btn--ghost{background:none;color:var(--on-ink);border-color:rgba(241,233,218,.3)}
 .on-ink .b-btn--ghost:hover{background:var(--on-ink);color:#f4f0e8}
 .b-link{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var(--terra);border-bottom:1px solid rgba(152,70,43,.35);padding-bottom:4px}
