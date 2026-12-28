@@ -17,7 +17,7 @@
 
   /* أقل سعر بيع للمتر المربع، بيتنفذ clamp على السعر النهائي بعد الخصم
      (مش بيغيّر الأصل). الفئات اللي مش مذكورة هنا مفيش لها حد. */
-  var FLOORS = { wool: 4800, khan: 7500 };
+  var FLOORS = { wool: 4800, silk: 7500, khan: 7500 };
   var ENTRY = { on: true, delayMs: 900, dismissible: true, cooldownDays: 7 };
 
   function finalPrice(original, floorTotal) {
@@ -33,6 +33,7 @@
     if (/natural-silk/.test(p) || /wool-on-silk/.test(p)) return null;
     if (/khan/.test(p)) return FLOORS.khan;
     if (/wool\.html$/.test(p)) return FLOORS.wool;
+    if (/silk/.test(p)) return FLOORS.silk;
     return null;
   }
 
