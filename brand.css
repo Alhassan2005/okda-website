@@ -580,3 +580,61 @@ html, body{overflow-x:clip !important;max-width:100% !important;}
 @media(prefers-reduced-motion:reduce){
   .rv{opacity:1 !important;transform:none !important;transition:none !important;}
 }
+
+/* v14 — one accent, less decoration, real responsive behaviour */
+
+/* 1 · a single accent colour: every warm tone collapses into the logo cream */
+:root{
+  --gold:#e4d8c0;
+  --gold-soft:#e4d8c0;
+  --terra:#e4d8c0;
+  --olive:#e4d8c0;
+}
+
+/* 2 · decoration that carries no information goes */
+.b-hero__ticker{display:none !important;}
+.b-card__num,.b-col__idx,.b-guide-card__num,.b-chapter__num{display:none !important;}
+.b-service__icon{display:none !important;}
+.b-chapter{margin-bottom:22px !important;}
+.b-chapter span:not(.b-chapter__line){font-size:11.5px !important;letter-spacing:2.6px !important;color:#8f9aa6 !important;}
+
+/* 3 · touch targets */
+.b-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;min-height:46px !important;padding:13px 22px !important;}
+.lang-switch,.menu-toggle{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}
+.b-contact__link{min-height:56px !important;}
+.b-faq summary{min-height:48px;display:flex;align-items:center;}
+.b-link{display:inline-flex;align-items:center;min-height:32px;}
+
+/* 4 · fluid type, no jumping between fixed sizes */
+.b-h1,.b-hero .b-h1,.b-hero h1{font-size:clamp(30px,4.6vw,76px) !important;line-height:1.12 !important;}
+.b-h2{font-size:clamp(23px,2.9vw,40px) !important;line-height:1.22 !important;}
+.b-lead{font-size:clamp(14px,1.15vw,17px) !important;line-height:1.95 !important;}
+.b-p,.b-article__body p{font-size:clamp(14px,1.05vw,16px) !important;line-height:2 !important;}
+
+/* 5 · grids: three columns, then two, then one */
+.b-cards,.b-guides{grid-template-columns:repeat(3,minmax(0,1fr));}
+.b-services{grid-template-columns:repeat(2,minmax(0,1fr));}
+.b-collections{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media(max-width:1180px){ .b-collections{grid-template-columns:repeat(3,minmax(0,1fr)) !important;} }
+@media(max-width:1024px){
+  .b-cards,.b-guides{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  .b-collections{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media(max-width:760px){
+  .b-cards,.b-guides,.b-collections,.b-services,.b-promises{grid-template-columns:1fr !important;}
+}
+
+/* 6 · motion: 420ms ease-out, nothing continuous */
+.rv{transition:opacity .42s cubic-bezier(.33,1,.68,1),transform .42s cubic-bezier(.33,1,.68,1) !important;}
+.b-bleed img{transform:none !important;}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1 !important;transform:none !important;transition:none !important;}
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+
+/* 7 · nothing may overflow the screen */
+img,video,iframe,table{max-width:100% !important;}
+.b-shell,.container{max-width:100% !important;}
+.b-quiet__quote,.b-h1,.b-h2,.b-lead,p,h1,h2,h3{overflow-wrap:anywhere;}
+.b-wheel__dial{max-width:min(78vw,340px);}
+.b-bleed{max-width:100vw;}
