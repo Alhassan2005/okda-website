@@ -197,12 +197,29 @@ document.getElementById('year')?.replaceChildren(String(new Date().getFullYear()
 // Language memory: keep the visitor's language choice across pages and on return visits.
 (function () {
   var path = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '');
+  if (path === '/index') path = '';
+  var GUIDES = ['handmade-vs-machine', 'motifs', 'size-guide', 'care'];
+
+  function counterpart(p) {
+    if (p === '' || p === '/') return '/en';
+    if (p === '/en') return '/';
+    if (p === '/about') return '/en-about';
+    if (p === '/en-about') return '/about';
+    if (p === '/guides') return '/en-guides';
+    if (p === '/en-guides') return '/guides/';
+    var g = p.match(/^\/guides\/([a-z0-9-]+)$/);
+    if (g && GUIDES.indexOf(g[1]) >= 0) return '/en-guides-' + g[1];
+    var ge = p.match(/^\/en-guides-([a-z0-9-]+)$/);
+    if (ge && GUIDES.indexOf(ge[1]) >= 0) return '/guides/' + ge[1];
+    var pr = p.match(/^\/products\/([a-z0-9-]+)$/);
+    if (pr) return '/en-' + pr[1];
+    var en = p.match(/^\/en-([a-z0-9-]+)$/);
+    if (en) return '/products/' + en[1];
+    return null;
+  }
+
+  var other = counterpart(path);
   var isEn = path === '/en' || path.indexOf('/en-') === 0;
-  var other = null;
-  if (path === '/en') other = '/';
-  else if (isEn) other = '/products/' + path.slice('/en-'.length);
-  else if (path === '' || path === '/index') other = '/en';
-  else if (path.indexOf('/products/') === 0) other = '/en-' + path.slice('/products/'.length);
 
   // Point every switch link at the real counterpart of this page.
   document.querySelectorAll('[data-lang-link]').forEach(function (a) {
