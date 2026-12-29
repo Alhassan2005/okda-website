@@ -461,3 +461,23 @@
     }
   } catch (e) {}
 })();
+
+/* v13 — gentle reveal on scroll: fade + 16px, 550ms, nothing hidden without JS */
+(function () {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var nodes = document.querySelectorAll('main > section:not(.b-hero) > .b-shell > *, main > section.b-bleed');
+    if (!nodes.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    Array.prototype.forEach.call(nodes, function (n) {
+      if (n.classList.contains('b-chapter')) return;
+      n.classList.add('rv');
+      io.observe(n);
+    });
+  } catch (e) {}
+})();
